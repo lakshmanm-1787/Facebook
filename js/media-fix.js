@@ -258,3 +258,59 @@ window.renderReels = async function renderReels() {
       </article>`).join("") || '<div class="panel p-8 text-center text-slate-500">No reels uploaded yet. Press Upload Reel to choose a video.</div>'}</div>`;
   document.getElementById("showReelUpload").addEventListener("click", window.openReelForm);
 };
+
+
+// Sample campus content: display-only examples appear until students publish real content.
+const SC_DEMO_POSTS = [
+ {name:"Aarav Kumar",dept:"Computer Science",avatar:"https://i.pravatar.cc/100?img=12",caption:"A beautiful day on campus! Working on our new web development project. 💻✨",image:"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1100&q=85",likes:24,comments:5,time:"2 hours ago"},
+ {name:"Priya Sharma",dept:"Information Technology",avatar:"https://i.pravatar.cc/100?img=47",caption:"Weekend nature break 🌿 Fresh air, good friends, and great memories!",image:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1100&q=85",likes:38,comments:8,time:"5 hours ago"},
+ {name:"Rahul Verma",dept:"Electronics",avatar:"https://i.pravatar.cc/100?img=14",caption:"Teamwork makes the dream work! Our campus hackathon preparation is going strong. 🚀",image:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=85",likes:17,comments:3,time:"Yesterday"}
+];
+const SC_DEMO_REELS = [
+ {name:"Campus Moments",avatar:"https://i.pravatar.cc/100?img=11",caption:"A little look at a beautiful day outdoors 🌳",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"},
+ {name:"Tech Club",avatar:"https://i.pravatar.cc/100?img=13",caption:"Big ideas, creative minds, and innovation! 💡",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"},
+ {name:"Student Life",avatar:"https://i.pravatar.cc/100?img=44",caption:"Sharing moments and making memories 🎬",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"}
+];
+const SC_DEMO_FRIENDS = [
+ ["Ananya Reddy","Computer Science",12],["Arjun Patel","Information Technology",14],
+ ["Meera Nair","Electronics & Communication",47],["Karthik Rao","Computer Science",15],
+ ["Sneha Iyer","Business Administration",44],["Vikram Singh","Mechanical Engineering",男=男=男||13]
+];
+SC_DEMO_FRIENDS[5][2]=13;
+
+window.renderFeed = async function() {
+ const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error) throw error;
+ const posts=await attachProfiles(data||[]), ids=posts.map(p=>p.id);
+ let likes=[],comments=[];
+ if(ids.length){
+  const [lr,cr]=await Promise.all([db.from("post_likes").select("post_id,user_id").in("post_id",ids),db.from("comments").select("post_id").in("post_id",ids)]);
+  if(lr.error)throw lr.error;if(cr.error)throw cr.error;likes=lr.data||[];comments=cr.data||[];
+ }
+ const lc={},cc={};likes.forEach(x=>lc[x.post_id]=(lc[x.post_id]||0)+1);comments.forEach(x=>cc[x.post_id]=(cc[x.post_id]||0)+1);
+ posts.forEach(p=>{p.like_count=lc[p.id]||0;p.comment_count=cc[p.id]||0;p.viewer_liked=likes.some(x=>x.post_id===p.id&&x.user_id===currentUser.id);});
+ const demo=SC_DEMO_POSTS.map(p=>'<article class="panel overflow-hidden"><div class="p-4 flex items-center gap-3"><img class="avatar" src="'+p.avatar+'"><div><b class="text-sm">'+p.name+'</b><p class="text-xs text-slate-400">'+p.dept+' · '+p.time+' · Demo</p></div></div><p class="px-4 pb-3 text-sm">'+p.caption+'</p><img src="'+p.image+'" alt="Campus sample post" loading="lazy" class="w-full max-h-[520px] object-cover"><div class="px-4 py-2 text-xs text-slate-400 border-t">'+p.likes+' likes · '+p.comments+' comments · Sample post</div></article>').join("");
+ $("main").innerHTML='<section class="panel p-4 space-y-3"><div class="flex gap-3"><img class="avatar" src="'+(currentUser.profile.avatar_url||avatar(currentUser.profile.full_name))+'"><textarea id="postText" class="field" rows="2" placeholder="What is happening on campus?"></textarea></div><div class="flex flex-wrap items-center justify-between gap-2"><label class="text-sm text-blue-600 font-semibold cursor-pointer">📷 Photo or video<input id="postFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden"></label><span id="mediaFileName" class="text-xs text-slate-400"></span><button class="btn primary" onclick="createPost()">Publish Post</button></div></section><div class="space-y-4">'+(posts.map(postCard).join("")||'<p class="text-xs font-bold text-slate-500">SAMPLE CAMPUS POSTS</p>'+demo)+'</div>'+(posts.length?'<p class="text-xs font-bold text-slate-500">MORE CAMPUS INSPIRATION</p><div class="space-y-4">'+demo+'</div>':"");
+ $("postFile").addEventListener("change",e=>$("mediaFileName").textContent=e.target.files[0]?.name||"");
+};
+
+window.renderReels = async function() {
+ const {data,error}=await db.from("reels").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error)throw error;
+ const reels=await attachProfiles(data||[]);
+ const real=reels.map(r=>'<article class="panel overflow-hidden"><div class="p-3 flex items-center gap-2"><img class="avatar !w-9 !h-9" src="'+(r.profiles?.avatar_url||avatar(r.profiles?.full_name))+'"><div><b class="text-sm">'+esc(r.profiles?.full_name||"Student")+'</b><p class="text-xs text-slate-400">'+stamp(r.created_at)+'</p></div></div><video controls playsinline preload="metadata" class="w-full max-h-[650px] bg-black" src="'+esc(r.video_url)+'"></video><div class="p-4 text-sm">'+esc(r.caption||"")+'</div></article>').join("");
+ const demo=SC_DEMO_REELS.map(r=>'<article class="panel overflow-hidden"><div class="p-3 flex items-center gap-2"><img class="avatar !w-9 !h-9" src="'+r.avatar+'"><div><b class="text-sm">'+r.name+'</b><p class="text-xs text-slate-400">Sample campus reel</p></div></div><video controls playsinline preload="metadata" class="w-full max-h-[650px] bg-black" src="'+r.video+'"></video><div class="p-4 text-sm">'+r.caption+'</div></article>').join("");
+ $("main").innerHTML=shell("Reels & Short Videos","Watch campus clips or upload your own video",'<button type="button" id="showReelUpload" class="btn primary">＋ Upload Reel</button>')+'<div class="space-y-4">'+real+demo+'</div>';
+ document.getElementById("showReelUpload").addEventListener("click",window.openReelForm);
+};
+
+window.renderFriends = async function() {
+ const {data:profiles,error}=await db.from("profiles").select("*").neq("id",currentUser.id).order("full_name");if(error)throw error;
+ const {data:requests,error:reqError}=await db.from("friendships").select("*").eq("receiver_id",currentUser.id).eq("status","pending");if(reqError)throw reqError;
+ const ids=[...new Set((requests||[]).map(r=>r.sender_id).filter(Boolean))];let senders=[];
+ if(ids.length){const res=await db.from("profiles").select("id,full_name").in("id",ids);if(res.error)throw res.error;senders=res.data||[];}
+ const sm=new Map(senders.map(p=>[p.id,p]));
+ const real=(profiles||[]).map(p=>'<article class="panel p-4 flex items-center gap-3"><img class="avatar !w-14 !h-14" src="'+(p.avatar_url||avatar(p.full_name))+'"><div class="min-w-0 flex-1"><b class="text-sm">'+esc(p.full_name||"Student")+'</b><p class="text-xs text-slate-400">'+esc(p.bio||p.department||"Campus member")+'</p></div><button class="btn soft" onclick="sendFriend(\''+p.id+'\')">Add Friend</button></article>').join("");
+ const demo=SC_DEMO_FRIENDS.map(f=>'<article class="panel p-4 flex items-center gap-3"><img class="avatar !w-14 !h-14" src="https://i.pravatar.cc/120?img='+f[2]+'"><div class="min-w-0 flex-1"><b class="text-sm">'+f[0]+'</b><p class="text-xs text-slate-400">'+f[1]+'</p><span class="text-[10px] text-slate-400">Suggested demo profile</span></div><span class="text-xs text-slate-400">Demo</span></article>').join("");
+ $("main").innerHTML=shell("Friends & Classmates","Discover students and connect with your campus community")+'<section class="panel p-4 mb-4"><h3 class="font-bold mb-3">Friend Requests</h3>'+((requests||[]).map(r=>'<div class="flex items-center justify-between py-2"><span class="text-sm">'+esc(sm.get(r.sender_id)?.full_name||"Student")+'</span><button class="btn primary" onclick="respondFriend(\''+r.id+'\',\'accepted\')">Accept</button></div>').join("")||'<p class="text-sm text-slate-400">No pending requests.</p>')+'</section><h3 class="font-bold mb-3">People you may know</h3><div class="grid sm:grid-cols-2 gap-3">'+real+demo+'</div>';
+};
