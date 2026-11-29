@@ -12,16 +12,23 @@ function mediaKind(fileOrUrl) {
 
 async function uploadFile(file, folder) {
   if (!file) return null;
-  if (!["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"].includes(file.type)) {
-    throw new Error("Choose JPG, PNG, WEBP, GIF, MP4, WEBM or MOV media.");
-  }
+  if (!currentUser || !currentUser.id) throw new Error("Please sign in again before uploading.");
   if (file.size > MAX_MEDIA_BYTES) throw new Error("File must be smaller than 50 MB.");
+  const extension = (file.name.split(".").pop() || "").toLowerCase();
+  const mimeByExtension = {
+    jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png", webp:"image/webp", gif:"image/gif",
+    mp4:"video/mp4", m4v:"video/mp4", webm:"video/webm", mov:"video/quicktime"
+  };
+  const contentType = file.type && file.type !== "application/octet-stream"
+    ? file.type : mimeByExtension[extension];
+  const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+  if (!allowed.includes(contentType)) throw new Error("Choose JPG, PNG, WEBP, GIF, MP4, WEBM or MOV media.");
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const path = `${currentUser.id}/${folder}/${Date.now()}-${safeName}`;
   const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, file, {
-    cacheControl: "3600", upsert: false, contentType: file.type
+    cacheControl: "3600", upsert: false, contentType
   });
-  if (error) throw error;
+  if (error) throw new Error("Storage upload failed: " + error.message);
   const { data } = db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
   if (!data?.publicUrl) throw new Error("Upload completed but public media URL could not be created.");
   return data.publicUrl;
@@ -264,12 +271,17 @@ window.renderReels = async function renderReels() {
 const SC_DEMO_POSTS = [
  {name:"Aarav Kumar",dept:"Computer Science",avatar:"https://i.pravatar.cc/100?img=12",caption:"A beautiful day on campus! Working on our new web development project. 💻✨",image:"https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1100&q=85",likes:24,comments:5,time:"2 hours ago"},
  {name:"Priya Sharma",dept:"Information Technology",avatar:"https://i.pravatar.cc/100?img=47",caption:"Weekend nature break 🌿 Fresh air, good friends, and great memories!",image:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1100&q=85",likes:38,comments:8,time:"5 hours ago"},
- {name:"Rahul Verma",dept:"Electronics",avatar:"https://i.pravatar.cc/100?img=14",caption:"Teamwork makes the dream work! Our campus hackathon preparation is going strong. 🚀",image:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=85",likes:17,comments:3,time:"Yesterday"}
+ {name:"Rahul Verma",dept:"Electronics",avatar:"https://i.pravatar.cc/100?img=14",caption:"Teamwork makes the dream work! Our campus hackathon preparation is going strong. 🚀",image:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1100&q=85",likes:17,comments:3,time:"Yesterday"},
+ {name:"Divya Menon",dept:"Computer Science",avatar:"https://i.pravatar.cc/100?img=32",caption:"Coffee, code, and a little creativity. Building something exciting! ☕",image:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1100&q=85",likes:29,comments:6,time:"Yesterday"},
+ {name:"Rohan Das",dept:"Campus Life",avatar:"https://i.pravatar.cc/100?img=53",caption:"Golden hour on campus. Taking a moment to enjoy the view. 🌅",image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1100&q=85",likes:42,comments:9,time:"2 days ago"},
+ {name:"Ishita Rao",dept:"Design Club",avatar:"https://i.pravatar.cc/100?img=25",caption:"A little inspiration from today's creative workshop. 🎨",image:"https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1100&q=85",likes:31,comments:4,time:"2 days ago"},
+ {name:"Nikhil Shah",dept:"Sports Club",avatar:"https://i.pravatar.cc/100?img=59",caption:"Team spirit and game day energy! 🏀",image:"https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1100&q=85",likes:56,comments:11,time:"3 days ago"},
+ {name:"Sana Ali",dept:"Travel Club",avatar:"https://i.pravatar.cc/100?img=44",caption:"A peaceful escape into nature this weekend. 🌿",image:"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1100&q=85",likes:47,comments:7,time:"3 days ago"}
 ];
 const SC_DEMO_REELS = [
- {name:"Campus Moments",avatar:"https://i.pravatar.cc/100?img=11",caption:"A little look at a beautiful day outdoors 🌳",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"},
- {name:"Tech Club",avatar:"https://i.pravatar.cc/100?img=13",caption:"Big ideas, creative minds, and innovation! 💡",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"},
- {name:"Student Life",avatar:"https://i.pravatar.cc/100?img=44",caption:"Sharing moments and making memories 🎬",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"}
+ {name:"Campus Moments",avatar:"https://i.pravatar.cc/100?img=11",caption:"A little look at a beautiful day outdoors 🌳",video:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",poster:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=80"},
+ {name:"Tech Club",avatar:"https://i.pravatar.cc/100?img=13",caption:"A short sample clip for the campus video feed 🎬",video:"https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",poster:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"},
+ {name:"Student Life",avatar:"https://i.pravatar.cc/100?img=44",caption:"Watch a sample short video and try the player controls ✨",video:"https://media.w3.org/2010/05/sintel/trailer.mp4",poster:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80"}
 ];
 const SC_DEMO_FRIENDS = [
  ["Ananya Reddy","Computer Science",12],["Arjun Patel","Information Technology",14],
@@ -298,10 +310,13 @@ window.renderReels = async function() {
  const {data,error}=await db.from("reels").select("*").order("created_at",{ascending:false}).limit(50);
  if(error)throw error;
  const reels=await attachProfiles(data||[]);
- const real=reels.map(r=>'<article class="panel overflow-hidden"><div class="p-3 flex items-center gap-2"><img class="avatar !w-9 !h-9" src="'+(r.profiles?.avatar_url||avatar(r.profiles?.full_name))+'"><div><b class="text-sm">'+esc(r.profiles?.full_name||"Student")+'</b><p class="text-xs text-slate-400">'+stamp(r.created_at)+'</p></div></div><video controls playsinline preload="metadata" class="w-full max-h-[650px] bg-black" src="'+esc(r.video_url)+'"></video><div class="p-4 text-sm">'+esc(r.caption||"")+'</div></article>').join("");
- const demo=SC_DEMO_REELS.map(r=>'<article class="panel overflow-hidden"><div class="p-3 flex items-center gap-2"><img class="avatar !w-9 !h-9" src="'+r.avatar+'"><div><b class="text-sm">'+r.name+'</b><p class="text-xs text-slate-400">Sample campus reel</p></div></div><video controls playsinline preload="metadata" class="w-full max-h-[650px] bg-black" src="'+r.video+'"></video><div class="p-4 text-sm">'+r.caption+'</div></article>').join("");
+ const real=reels.map(r=>'<article class="panel overflow-hidden"><div class="p-3 flex items-center gap-2"><img class="avatar !w-9 !h-9" src="'+(r.profiles?.avatar_url||avatar(r.profiles?.full_name))+'"><div><b class="text-sm">'+esc(r.profiles?.full_name||"Student")+'</b><p class="text-xs text-slate-400">'+stamp(r.created_at)+'</p></div></div><video controls playsinline preload="metadata" class="w-full max-h-[650px] bg-black object-contain" src="'+esc(r.video_url)+'"><p>Your browser cannot play this video. Please upload MP4 (H.264) format.</p></video><div class="p-4 text-sm">'+esc(r.caption||"")+'</div></article>').join("");
+ const demo=SC_DEMO_REELS.map((r,i)=>'<article class="panel overflow-hidden"><div class="p-3 flex items-center gap-2"><img class="avatar !w-9 !h-9" src="'+r.avatar+'"><div><b class="text-sm">'+r.name+'</b><p class="text-xs text-slate-400">Sample campus reel · Demo video</p></div></div><video controls playsinline preload="metadata" poster="'+r.poster+'" class="w-full max-h-[650px] bg-black object-contain" src="'+r.video+'" data-demo-reel="'+i+'"><p>Your browser cannot play this video. Try another browser or video format.</p></video><div class="p-4 text-sm">'+r.caption+'</div></article>').join("");
  $("main").innerHTML=shell("Reels & Short Videos","Watch campus clips or upload your own video",'<button type="button" id="showReelUpload" class="btn primary">＋ Upload Reel</button>')+'<div class="space-y-4">'+real+demo+'</div>';
  document.getElementById("showReelUpload").addEventListener("click",window.openReelForm);
+ document.querySelectorAll("#main video").forEach(video=>{
+  video.addEventListener("error",()=>{if(!video.dataset.errorShown){video.dataset.errorShown="1";const note=document.createElement("p");note.className="px-4 py-2 text-sm text-amber-700";note.textContent="This sample video could not load from its host. Try another sample or upload your own MP4 video.";video.after(note);}});
+ });
 };
 
 window.renderFriends = async function() {
