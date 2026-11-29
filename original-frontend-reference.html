@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SocialConnect | Open Innovation Project by M Lakshman</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#1877f2',
+              700: '#166fe5',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom subtle scrollbars for feed and sidebars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.7);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="bg-[#f0f2f5] dark:bg-[#18191a] text-gray-900 dark:text-gray-100 font-sans antialiased selection:bg-brand-600 selection:text-white transition-colors duration-200">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0"></div>
+
+  <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+  <div id="auth-screen" class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6">
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Branding & Proposal Info -->
+      <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-600/10 text-brand-600 dark:text-blue-400 text-xs font-semibold">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Open Innovation Project Proposal • CSE Section 6</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-brand-600">
+          SocialConnect
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-700 dark:text-gray-300 font-medium leading-relaxed">
+          Connect with classmates, share updates, explore campus communities, and collaborate in real time.
+        </p>
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#242526] border border-gray-200 dark:border-gray-700/80 shadow-sm text-left space-y-2">
+          <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+            <span><strong>Author:</strong> M Lakshman (CSE)</span>
+            <span id="auth-mode-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">Local Mode Ready</span>
+          </div>
+          <p class="text-xs text-gray-600 dark:text-gray-400">
+            Includes all 10 modules: News Feed, Reels, Friends, Profile, Notifications, Messenger, Groups, Saved Collections, Events & Global Search. Your demo data is saved in this browser.
+          </p>
+          <div class="pt-1">
+</div>
+        </div>
+      </div>
+
+      <!-- Right Auth Card -->
+      <div class="lg:col-span-5">
+        <div class="bg-white dark:bg-[#242526] p-6 sm:p-8 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 space-y-5">
+          <!-- Toggle Login / Signup -->
+          <div class="grid grid-cols-2 p-1 rounded-xl bg-gray-100 dark:bg-[#3a3b3c]">
+            <button id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 text-sm font-semibold rounded-lg bg-white dark:bg-[#242526] shadow-sm transition">
+              Log In
+            </button>
+            <button id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2 text-sm font-semibold rounded-lg text-gray-500 dark:text-gray-400 transition">
+              Sign Up
+            </button>
+          </div>
+
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+            <div id="signup-extra-fields" class="hidden space-y-3.5">
+              <div>
+                <label class="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">Full Name</label>
+                <input id="auth-fullname" type="text" placeholder="e.g., M Lakshman"
+                  class="w-full px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] border border-gray-200 dark:border-gray-600 focus:ring-2 focus:ring-brand-600 focus:outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">Short Bio / Department</label>
+                <input id="auth-bio" type="text" placeholder="CSE Student • Open Innovation Builder"
+                  class="w-full px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] border border-gray-200 dark:border-gray-600 focus:ring-2 focus:ring-brand-600 focus:outline-none text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">Email Address</label>
+              <input id="auth-email" type="email" required placeholder="student@university.edu"
+                class="w-full px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] border border-gray-200 dark:border-gray-600 focus:ring-2 focus:ring-brand-600 focus:outline-none text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">Password</label>
+              <input id="auth-password" type="password" required placeholder="••••••••"
+                class="w-full px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] border border-gray-200 dark:border-gray-600 focus:ring-2 focus:ring-brand-600 focus:outline-none text-sm" />
+            </div>
+
+            <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">
+              Log In
+            </button>
+          </form>
+
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
+            <span class="flex-shrink mx-3 text-xs text-gray-400 uppercase">or</span>
+            <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
+          </div>
+
+          <button onclick="enterDemoMode()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+            <i data-lucide="play-circle" class="w-4 h-4"></i>
+            <span>Continue in Instant Demo Mode</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 h-14 bg-white dark:bg-[#242526] border-b border-gray-200 dark:border-gray-800 shadow-sm px-3 sm:px-4 flex items-center justify-between gap-2">
+      <!-- Left: Logo & Global Search -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-1 max-w-xs">
+        <button onclick="navigateTo('feed')" class="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center font-extrabold text-xl shrink-0 shadow-sm">
+          S
+        </button>
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="global-search-input" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search posts, people, groups..."
+            class="w-full pl-9 pr-3 py-2 rounded-full bg-[#f0f2f5] dark:bg-[#3a3b3c] text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 transition" />
+        </div>
+      </div>
+
+      <!-- Center: Main Module Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center justify-center gap-1 flex-1 max-w-xl h-full">
+        <button data-nav="feed" onclick="navigateTo('feed')" title="Home / News Feed"
+          class="nav-tab-btn relative flex-1 h-12 rounded-xl flex items-center justify-center text-brand-600 transition">
+          <i data-lucide="home" class="w-6 h-6"></i>
+          <span class="nav-indicator absolute bottom-0 left-2 right-2 h-1 bg-brand-600 rounded-t-full"></span>
+        </button>
+        <button data-nav="reels" onclick="navigateTo('reels')" title="Reels / Short Videos"
+          class="nav-tab-btn relative flex-1 h-12 rounded-xl flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition">
+          <i data-lucide="clapperboard" class="w-6 h-6"></i>
+          <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-brand-600 rounded-t-full"></span>
+        </button>
+        <button data-nav="friends" onclick="navigateTo('friends')" title="Friends"
+          class="nav-tab-btn relative flex-1 h-12 rounded-xl flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition">
+          <i data-lucide="users" class="w-6 h-6"></i>
+          <span id="badge-friends-nav" class="hidden absolute top-2 right-6 px-1.5 py-0.2 bg-red-500 text-white text-[10px] font-bold rounded-full">2</span>
+          <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-brand-600 rounded-t-full"></span>
+        </button>
+        <button data-nav="groups" onclick="navigateTo('groups')" title="Communities & Groups"
+          class="nav-tab-btn relative flex-1 h-12 rounded-xl flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition">
+          <i data-lucide="layers" class="w-6 h-6"></i>
+          <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-brand-600 rounded-t-full"></span>
+        </button>
+        <button data-nav="events" onclick="navigateTo('events')" title="Events"
+          class="nav-tab-btn relative flex-1 h-12 rounded-xl flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition">
+          <i data-lucide="calendar" class="w-6 h-6"></i>
+          <span class="nav-indicator hidden absolute bottom-0 left-2 right-2 h-1 bg-brand-600 rounded-t-full"></span>
+        </button>
+      </nav>
+
+      <!-- Right: Quick Actions (Messenger, Notifications, Theme, Profile) -->
+      <div class="flex items-center justify-end gap-1.5 sm:gap-2 flex-1 max-w-xs">
+<!-- Messenger Button -->
+        <button onclick="navigateTo('messenger')" title="Messenger"
+          class="relative w-10 h-10 rounded-full bg-gray-100 dark:bg-[#3a3b3c] hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center transition">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span id="badge-messages" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">2</span>
+        </button>
+
+        <!-- Notifications Button -->
+        <button onclick="navigateTo('notifications')" title="Notifications"
+          class="relative w-10 h-10 rounded-full bg-gray-100 dark:bg-[#3a3b3c] hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center transition">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="badge-notifications" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" title="Toggle Light/Dark Theme"
+          class="w-10 h-10 rounded-full bg-gray-100 dark:bg-[#3a3b3c] hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center transition">
+          <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Profile Avatar Button -->
+        <button onclick="navigateTo('profile')" title="Your Profile" class="shrink-0">
+          <img id="header-user-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lakshman" alt="Profile"
+            class="w-9 h-9 rounded-full object-cover border-2 border-brand-600" />
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <div class="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 px-2 sm:px-4 pt-4 pb-20 md:pb-8">
+
+      <!-- LEFT SIDEBAR (Navigation Menu - Hidden on Mobile/Tablet) -->
+      <aside class="hidden lg:block lg:col-span-3 sticky top-18 h-[calc(100vh-5rem)] overflow-y-auto pr-2 space-y-1">
+        <button onclick="navigateTo('profile')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-left">
+          <img id="sidebar-user-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lakshman" alt="User" class="w-9 h-9 rounded-full object-cover" />
+          <div class="truncate">
+            <p id="sidebar-user-name" class="font-semibold text-sm truncate">M Lakshman</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 truncate">CSE • Section 6</p>
+          </div>
+        </button>
+
+        <button onclick="navigateTo('feed')" class="side-menu-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-sm font-medium">
+          <span class="w-9 h-9 rounded-full bg-blue-500/10 text-brand-600 flex items-center justify-center"><i data-lucide="newspaper" class="w-5 h-5"></i></span>
+          <span>News Feed</span>
+        </button>
+
+        <button onclick="navigateTo('reels')" class="side-menu-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-sm font-medium">
+          <span class="w-9 h-9 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center"><i data-lucide="clapperboard" class="w-5 h-5"></i></span>
+          <span>Reels & Short Videos</span>
+        </button>
+
+        <button onclick="navigateTo('friends')" class="side-menu-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-sm font-medium">
+          <span class="w-9 h-9 rounded-full bg-sky-500/10 text-sky-500 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></span>
+          <span>Friends & Requests</span>
+        </button>
+
+        <button onclick="navigateTo('messenger')" class="side-menu-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-sm font-medium">
+          <span class="w-9 h-9 rounded-full bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i data-lucide="message-circle" class="w-5 h-5"></i></span>
+          <span>Messenger</span>
+        </button>
+
+        <button onclick="navigateTo('groups')" class="side-menu-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-sm font-medium">
+          <span class="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><i data-lucide="layers" class="w-5 h-5"></i></span>
+          <span>Communities & Groups</span>
+        </button>
+
+        <button onclick="navigateTo('saved')" class="side-menu-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-sm font-medium">
+          <span class="w-9 h-9 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center"><i data-lucide="bookmark" class="w-5 h-5"></i></span>
+          <span>Saved Collections</span>
+        </button>
+
+        <button onclick="navigateTo('events')" class="side-menu-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-sm font-medium">
+          <span class="w-9 h-9 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center"><i data-lucide="calendar" class="w-5 h-5"></i></span>
+          <span>Campus Events</span>
+        </button>
+
+        <button onclick="navigateTo('notifications')" class="side-menu-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-200/70 dark:hover:bg-[#3a3b3c] transition text-sm font-medium">
+          <span class="w-9 h-9 rounded-full bg-orange-500/10 text-orange-500 flex items-center justify-center"><i data-lucide="bell" class="w-5 h-5"></i></span>
+          <span>Notifications</span>
+        </button>
+
+        <div class="pt-3 mt-3 border-t border-gray-200 dark:border-gray-800 space-y-1">
+<button onclick="handleLogout()" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-red-500/10 text-red-600 dark:text-red-400 transition text-sm font-medium">
+            <span class="w-9 h-9 rounded-full bg-red-500/10 flex items-center justify-center"><i data-lucide="log-out" class="w-5 h-5"></i></span>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- CENTER DYNAMIC MODULE CONTAINER -->
+      <main id="main-content-area" class="col-span-1 lg:col-span-6 max-w-2xl w-full mx-auto space-y-4">
+        <!-- Rendered dynamically by JS based on active route -->
+      </main>
+
+      <!-- RIGHT SIDEBAR (Upcoming Events & Active Contacts - Hidden on Mobile/Tablet) -->
+      <aside class="hidden lg:block lg:col-span-3 sticky top-18 h-[calc(100vh-5rem)] overflow-y-auto pl-2 space-y-5">
+        <!-- Upcoming Event Highlight Card -->
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Upcoming Event</h3>
+            <button onclick="navigateTo('events')" class="text-xs font-semibold text-brand-600 hover:underline">See all</button>
+          </div>
+          <div id="right-sidebar-event" class="space-y-2"></div>
+        </div>
+
+        <!-- Friend Requests Quick Widget -->
+        <div id="right-sidebar-requests-card" class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Friend Requests</h3>
+            <button onclick="navigateTo('friends')" class="text-xs font-semibold text-brand-600 hover:underline">Manage</button>
+          </div>
+          <div id="right-sidebar-requests" class="space-y-3"></div>
+        </div>
+
+        <!-- Online Contacts (Click to open Messenger) -->
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Contacts</h3>
+            <span class="text-[11px] text-emerald-500 font-medium">● Online</span>
+          </div>
+          <div id="right-sidebar-contacts" class="space-y-1"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 h-14 bg-white dark:bg-[#242526] border-t border-gray-200 dark:border-gray-800 flex items-center justify-around px-1">
+      <button onclick="navigateTo('feed')" class="mobile-nav-btn flex flex-col items-center justify-center p-2 text-brand-600" data-nav="feed">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Feed</span>
+      </button>
+      <button onclick="navigateTo('reels')" class="mobile-nav-btn flex flex-col items-center justify-center p-2 text-gray-500" data-nav="reels">
+        <i data-lucide="clapperboard" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Reels</span>
+      </button>
+      <button onclick="navigateTo('friends')" class="mobile-nav-btn flex flex-col items-center justify-center p-2 text-gray-500" data-nav="friends">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Friends</span>
+      </button>
+      <button onclick="navigateTo('groups')" class="mobile-nav-btn flex flex-col items-center justify-center p-2 text-gray-500" data-nav="groups">
+        <i data-lucide="layers" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Groups</span>
+      </button>
+      <button onclick="navigateTo('menu')" class="mobile-nav-btn flex flex-col items-center justify-center p-2 text-gray-500" data-nav="menu">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC (LOCAL MODE) ==================== -->
+  <script>
+    // Local-only application state and demo seed data.
+// =========================================================================
+    // 2. APPLICATION STATE & DEMO SEED DATA
+    // =========================================================================
+    let currentRoute = 'feed';
+    let searchQuery = '';
+    let activeChatPartnerId = 'u2';
+    let authMode = 'login';
+
+    // Default Demo User (M Lakshman from Proposal)
+    const DEMO_CURRENT_USER = {
+      id: 'u1',
+      full_name: 'M Lakshman',
+      email: 'lakshman.cse@university.edu',
+      bio: 'Computer Science & Engineering (Section 6) • Building Open Innovation Social Web Apps without an external backend 🚀',
+      department: 'Computer Science & Engineering (CSE)',
+      avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Lakshman',
+      cover_url: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80',
+    };
+    const appState = {
+      currentUser: null,
+      profiles: [
+        DEMO_CURRENT_USER,
+        {
+          id: 'u2',
+          full_name: 'Ananya Sharma',
+          email: 'ananya.cse@university.edu',
+          bio: 'AI & Machine Learning Researcher • Hackathon Lead',
+          department: 'CSE - AI/ML',
+          avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ananya',
+          cover_url: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80',
+        },
+        {
+          id: 'u3',
+          full_name: 'Rohan Verma',
+          email: 'rohan.dev@university.edu',
+          bio: 'Full-Stack Web Developer | PostgreSQL & Cloud Enthusiast',
+          department: 'Information Technology',
+          avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan',
+          cover_url: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80',
+        },
+        {
+          id: 'u4',
+          full_name: 'Priya Nair',
+          email: 'priya.ui@university.edu',
+          bio: 'UI/UX Designer & Frontend Craftsperson ✨',
+          department: 'Computer Science & Design',
+          avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Priya',
+          cover_url: 'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=1200&q=80',
+        },
+        {
+          id: 'u5',
+          full_name: 'Karthik Reddy',
+          email: 'karthik.sec@university.edu',
+          bio: 'Cybersecurity & Open Source Contributor',
+          department: 'CSE - Cyber Security',
+          avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Karthik',
+          cover_url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
+        },
+      ],
+      posts: [
+        {
+          id: 'p1',
+          user_id: 'u1',
+          content: 'Excited to present our Open Innovation Project: SocialConnect! Built with a clean responsive UI and powered by a local demo data store. Check out all 10 modules from the News Feed to Messenger and Reels! 💻🔥',
+          media_url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80',
+          media_type: 'image',
+          is_reel: false,
+          created_at: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+          likes: ['u2', 'u3', 'u4'],
+          comments: [
+            { id: 'c1', user_id: 'u2', content: 'Clean architecture Lakshman! The RLS policies and real-time feed look super smooth.', created_at: new Date(Date.now() - 1000 * 60 * 30).toISOString() },
+            { id: 'c2', user_id: 'u3', content: 'Great job integrating all 11 relational tables!', created_at: new Date(Date.now() - 1000 * 60 * 15).toISOString() },
+          ],
+        },
+        {
+          id: 'p2',
+          user_id: 'u2',
+          content: 'Just wrapped up our campus workshop on Relational Database Design & Row Level Security! Huge thanks to everyone from CSE Section 6 who joined and built live prototypes.',
+          media_url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80',
+          media_type: 'image',
+          is_reel: false,
+          created_at: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
+          likes: ['u1', 'u4', 'u5'],
+          comments: [
+            { id: 'c3', user_id: 'u1', content: 'The hands-on PostgreSQL session was super helpful for our project!', created_at: new Date(Date.now() - 1000 * 60 * 120).toISOString() },
+          ],
+        },
+        {
+          id: 'p3',
+          user_id: 'u4',
+          content: 'Dark mode vs Light mode UI contrast testing for social web apps. Which theme do you prefer while coding late at night? 🌙☀️',
+          media_url: '',
+          media_type: 'none',
+          is_reel: false,
+          created_at: new Date(Date.now() - 1000 * 60 * 360).toISOString(),
+          likes: ['u1', 'u2'],
+          comments: [],
+        },
+      ],
+      reels: [
+        {
+          id: 'r1',
+          user_id: 'u3',
+          caption: 'Quick 15-sec preview of our CSE Hackathon coding sprint! ⚡ #OpenInnovation #WebDev',
+          video_url: 'https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-playing-on-a-computer-43527-large.mp4',
+          likes: ['u1', 'u2', 'u4'],
+          commentsCount: 14,
+          created_at: new Date(Date.now() - 1000 * 60 * 90).toISOString(),
+        },
+        {
+          id: 'r2',
+          user_id: 'u2',
+          caption: 'Campus sunset after deploying our frontend to the cloud 🌅🚀 #CampusLife #CSE',
+          video_url: 'https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173-large.mp4',
+          likes: ['u1', 'u5'],
+          commentsCount: 8,
+          created_at: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
+        },
+      ],
+      friendships: ['u2', 'u3'], // Accepted friend IDs for u1
+      friendRequests: [
+        { id: 'fr1', sender_id: 'u4', receiver_id: 'u1', status: 'pending' },
+        { id: 'fr2', sender_id: 'u5', receiver_id: 'u1', status: 'pending' },
+      ],
+      notifications: [
+        { id: 'n1', actor_id: 'u2', type: 'like', message: 'Ananya Sharma liked your post about SocialConnect.', is_read: false, created_at: new Date(Date.now() - 1000 * 60 * 20).toISOString() },
+        { id: 'n2', actor_id: 'u4', type: 'friend_request', message: 'Priya Nair sent you a friend request.', is_read: false, created_at: new Date(Date.now() - 1000 * 60 * 55).toISOString() },
+        { id: 'n3', actor_id: 'u3', type: 'comment', message: 'Rohan Verma commented on your post.', is_read: false, created_at: new Date(Date.now() - 1000 * 60 * 110).toISOString() },
+      ],
+      messages: [
+        { id: 'm1', sender_id: 'u2', receiver_id: 'u1', content: 'Hey Lakshman! Have you tested the SocialConnect demo?', created_at: new Date(Date.now() - 1000 * 60 * 40).toISOString() },
+        { id: 'm2', sender_id: 'u1', receiver_id: 'u2', content: 'Yes! The local demo features are working smoothly.', created_at: new Date(Date.now() - 1000 * 60 * 35).toISOString() },
+        { id: 'm3', sender_id: 'u2', receiver_id: 'u1', content: 'Awesome, see you at the CSE Section 6 presentation!', created_at: new Date(Date.now() - 1000 * 60 * 10).toISOString() },
+        { id: 'm4', sender_id: 'u3', receiver_id: 'u1', content: 'Let me know if you need sample data for the Groups module.', created_at: new Date(Date.now() - 1000 * 60 * 120).toISOString() },
+      ],
+      groups: [
+        {
+          id: 'g1',
+          name: 'CSE Open Innovation Hub',
+          description: 'Official community for CSE Section 6 students building full-stack prototypes, sharing code reviews, and preparing project demos.',
+          category: 'Academic & Tech',
+          cover_url: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80',
+          members: ['u1', 'u2', 'u3', 'u4'],
+        },
+        {
+          id: 'g2',
+          name: 'Web Development Builders',
+          description: 'Discuss Row Level Security (RLS), real-time subscriptions, relational schemas, and cloud storage best practices.',
+          category: 'Databases',
+          cover_url: 'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80',
+          members: ['u1', 'u3', 'u5'],
+        },
+        {
+          id: 'g3',
+          name: 'AI & Machine Learning Society',
+          description: 'Weekly paper discussions, Kaggle competitions, and student AI research showcases.',
+          category: 'Artificial Intelligence',
+          cover_url: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80',
+          members: ['u2', 'u5'],
+        },
+      ],
+      savedPostIds: ['p2'],
+      events: [
+        {
+          id: 'e1',
+          title: 'Open Innovation Project Expo 2026',
+          description: 'Live demonstration of student web applications, database architectures, and cloud integrations.',
+          event_date: '2026-12-05T10:00:00',
+          location: 'CSE Main Auditorium, Block A',
+          category: 'Project Demo',
+          interested_users: ['u1', 'u2', 'u3', 'u4'],
+        },
+        {
+          id: 'e2',
+          title: 'Full-Stack Web Development Bootcamp',
+          description: 'Hands-on workshop covering web authentication concepts, data handling, and responsive Tailwind CSS layouts.',
+          event_date: '2026-12-12T14:00:00',
+          location: 'Innovation Lab 302',
+          category: 'Workshop',
+          interested_users: ['u2', 'u5'],
+        },
+        {
+          id: 'e3',
+          title: 'Inter-Department Hackathon',
+          description: '24-hour coding marathon solving real campus and community challenges.',
+          event_date: '2026-12-20T09:00:00',
+          location: 'Central Library Seminar Hall',
+          category: 'Hackathon',
+          interested_users: ['u1', 'u3'],
+        },
+      ],
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & LOCAL STORAGE SETUP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      restoreLocalAppState();
+      initTheme();
+      lucide.createIcons();
+      // Save app data locally while the user interacts with the website.
+      setInterval(saveLocalAppState, 1000);
+      const savedUser = localStorage.getItem('sc_current_user');
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          const found = appState.profiles.find(p => p.id === user.id) || user;
+          appState.currentUser = found;
+          launchAppShell();
+        } catch (error) {
+          localStorage.removeItem('sc_current_user');
+        }
+      }
+    });
+
+    function restoreLocalAppState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('sc_app_state') || 'null');
+        if (!saved) return;
+        ['profiles','posts','reels','friendships','friendRequests','notifications','messages','groups','savedPostIds','events'].forEach(key => {
+          if (Array.isArray(saved[key])) appState[key] = saved[key];
+        });
+      } catch (error) {
+        console.warn('Could not restore local app data:', error);
+      }
+    }
+
+    function saveLocalAppState() {
+      try {
+        const snapshot = { ...appState, currentUser: null };
+        localStorage.setItem('sc_app_state', JSON.stringify(snapshot));
+      } catch (error) {
+        console.warn('Local storage is full or unavailable:', error);
+      }
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem('sc_theme') || 'light';
+      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+      updateThemeIcon();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('sc_theme', isDark ? 'dark' : 'light');
+      updateThemeIcon();
+      showToast(`Switched to ${isDark ? 'Dark' : 'Light'} Mode`, 'info');
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const iconEl = document.getElementById('theme-icon');
+      if (iconEl) {
+        iconEl.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 4. AUTHENTICATION (LOCAL DEMO ACCOUNTS)
+    // =========================================================================
+    // =========================================================================
+    // =========================================================================
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('auth-tab-login');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const extraFields = document.getElementById('signup-extra-fields');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'login') {
+        loginTab.className = 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-[#242526] shadow-sm transition';
+        signupTab.className = 'py-2 text-sm font-semibold rounded-lg text-gray-500 dark:text-gray-400 transition';
+        extraFields.classList.add('hidden');
+        submitBtn.textContent = 'Log In';
+      } else {
+        signupTab.className = 'py-2 text-sm font-semibold rounded-lg bg-white dark:bg-[#242526] shadow-sm transition';
+        loginTab.className = 'py-2 text-sm font-semibold rounded-lg text-gray-500 dark:text-gray-400 transition';
+        extraFields.classList.remove('hidden');
+        submitBtn.textContent = 'Create Account';
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const fullName = document.getElementById('auth-fullname').value.trim();
+      const bio = document.getElementById('auth-bio').value.trim() || 'SocialConnect member';
+      if (!email || !password) {
+        showToast('Please enter your email and password.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showToast('Password must contain at least 6 characters.', 'error');
+        return;
+      }
+      let accounts = [];
+      try { accounts = JSON.parse(localStorage.getItem('sc_accounts') || '[]'); } catch (_) {}
+
+      if (authMode === 'signup') {
+        if (!fullName) {
+          showToast('Please enter your full name.', 'error');
+          return;
+        }
+        if (accounts.some(account => account.email === email)) {
+          showToast('An account with this email already exists. Please log in.', 'error');
+          return;
+        }
+        const user = {
+          id: 'local_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          full_name: fullName,
+          email,
+          bio,
+          department: 'SocialConnect Member',
+          avatar_url: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(fullName)}`,
+          cover_url: DEMO_CURRENT_USER.cover_url,
+          created_at: new Date().toISOString()
+        };
+        accounts.push({ ...user, password });
+        localStorage.setItem('sc_accounts', JSON.stringify(accounts));
+        appState.profiles.unshift(user);
+        appState.currentUser = user;
+        localStorage.setItem('sc_current_user', JSON.stringify(user));
+        saveLocalAppState();
+        launchAppShell();
+        showToast(`Welcome to SocialConnect, ${user.full_name}!`, 'success');
+      } else {
+        const account = accounts.find(item => item.email === email && item.password === password);
+        if (!account) {
+          showToast('Incorrect email or password. Create an account if you are new.', 'error');
+          return;
+        }
+        const { password: _password, ...user } = account;
+        let profile = appState.profiles.find(p => p.id === user.id);
+        if (!profile) {
+          profile = user;
+          appState.profiles.unshift(profile);
+        }
+        appState.currentUser = profile;
+        localStorage.setItem('sc_current_user', JSON.stringify(profile));
+        saveLocalAppState();
+        launchAppShell();
+        showToast(`Welcome back, ${profile.full_name}!`, 'success');
+      }
+    }
+
+    function enterDemoMode() {
+      appState.currentUser = DEMO_CURRENT_USER;
+      localStorage.setItem('sc_current_user', JSON.stringify(DEMO_CURRENT_USER));
+      launchAppShell();
+      showToast('Entered demo mode with sample content.', 'success');
+    }
+
+    function handleLogout() {
+      saveLocalAppState();
+      appState.currentUser = null;
+      localStorage.removeItem('sc_current_user');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      showToast('Signed out successfully.', 'info');
+    }
+
+    function launchAppShell() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      updateUserChrome();
+      updateBadges();
+      renderRightSidebar();
+      navigateTo('feed');
+    }
+
+    function updateUserChrome() {
+      const user = appState.currentUser;
+      if (!user) return;
+      document.getElementById('header-user-avatar').src = user.avatar_url || DEMO_CURRENT_USER.avatar_url;
+      document.getElementById('sidebar-user-avatar').src = user.avatar_url || DEMO_CURRENT_USER.avatar_url;
+      document.getElementById('sidebar-user-name').textContent = user.full_name;
+    }
+
+    function updateBadges() {
+      const pendingReqs = appState.friendRequests.filter(r => r.receiver_id === appState.currentUser.id && r.status === 'pending').length;
+      const unreadNotifs = appState.notifications.filter(n => !n.is_read).length;
+
+      const reqBadge = document.getElementById('badge-friends-nav');
+      if (reqBadge) {
+        reqBadge.textContent = pendingReqs;
+        reqBadge.classList.toggle('hidden', pendingReqs === 0);
+      }
+
+      const notifBadge = document.getElementById('badge-notifications');
+      if (notifBadge) {
+        notifBadge.textContent = unreadNotifs;
+        notifBadge.classList.toggle('hidden', unreadNotifs === 0);
+      }
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & GLOBAL LIVE SEARCH
+    // =========================================================================
+    function navigateTo(route) {
+      currentRoute = route;
+      // Update top nav active states
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isMatch = btn.dataset.nav === route;
+        const indicator = btn.querySelector('.nav-indicator');
+        if (isMatch) {
+          btn.classList.add('text-brand-600');
+          btn.classList.remove('text-gray-500', 'dark:text-gray-400', 'hover:bg-gray-100', 'dark:hover:bg-[#3a3b3c]');
+          if (indicator) indicator.classList.remove('hidden');
+        } else {
+          btn.classList.remove('text-brand-600');
+          btn.classList.add('text-gray-500', 'dark:text-gray-400', 'hover:bg-gray-100', 'dark:hover:bg-[#3a3b3c]');
+          if (indicator) indicator.classList.add('hidden');
+        }
+      });
+
+      // Update mobile bottom nav active states
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isMatch = btn.dataset.nav === route;
+        btn.classList.toggle('text-brand-600', isMatch);
+        btn.classList.toggle('text-gray-500', !isMatch);
+      });
+
+      renderCurrentModule();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleGlobalSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      if (searchQuery.length > 0 && currentRoute !== 'search') {
+        currentRoute = 'search';
+      } else if (searchQuery.length === 0 && currentRoute === 'search') {
+        currentRoute = 'feed';
+      }
+      renderCurrentModule();
+    }
+
+    function getUserById(id) {
+      return appState.profiles.find(p => p.id === id) || {
+        id,
+        full_name: 'Campus Student',
+        department: 'CSE',
+        avatar_url: `https://api.dicebear.com/7.x/avataaars/svg?seed=${id}`,
+      };
+    }
+
+    function timeAgo(isoStr) {
+      const diff = Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000);
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    // =========================================================================
+    // 7. RENDER ENGINE FOR ALL 10 MODULES
+    // =========================================================================
+    function renderCurrentModule() {
+      const container = document.getElementById('main-content-area');
+      if (!container) return;
+
+      switch (currentRoute) {
+        case 'feed':
+          container.innerHTML = renderFeedModule();
+          break;
+        case 'reels':
+          container.innerHTML = renderReelsModule();
+          break;
+        case 'friends':
+          container.innerHTML = renderFriendsModule();
+          break;
+        case 'profile':
+          container.innerHTML = renderProfileModule();
+          break;
+        case 'notifications':
+          container.innerHTML = renderNotificationsModule();
+          break;
+        case 'messenger':
+          container.innerHTML = renderMessengerModule();
+          break;
+        case 'groups':
+          container.innerHTML = renderGroupsModule();
+          break;
+        case 'saved':
+          container.innerHTML = renderSavedModule();
+          break;
+        case 'events':
+          container.innerHTML = renderEventsModule();
+          break;
+        case 'search':
+          container.innerHTML = renderSearchModule();
+          break;
+        case 'menu':
+          container.innerHTML = renderMobileMenuModule();
+          break;
+        default:
+          container.innerHTML = renderFeedModule();
+      }
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 1: HOME / NEWS FEED
+    // -------------------------------------------------------------------------
+    function renderFeedModule() {
+      const user = appState.currentUser;
+      const postsHtml = appState.posts.map(post => renderPostCard(post)).join('');
+
+      return `
+        <!-- Create Post Composer -->
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-3">
+          <div class="flex items-start gap-3">
+            <img src="${user.avatar_url}" alt="${user.full_name}" class="w-10 h-10 rounded-full object-cover shrink-0" />
+            <textarea id="new-post-content" rows="2" placeholder="What's on your mind, ${user.full_name.split(' ')[0]}?"
+              class="w-full p-2.5 rounded-xl bg-[#f0f2f5] dark:bg-[#3a3b3c] text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 resize-none"></textarea>
+          </div>
+
+          <!-- Optional Image URL / File Upload Input Row -->
+          <div id="post-media-inputs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <input id="new-post-image-url" type="url" placeholder="Paste image URL (https://...)"
+              class="px-3 py-2 rounded-xl bg-[#f0f2f5] dark:bg-[#3a3b3c] text-xs focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-brand-600 dark:text-blue-400 text-xs font-semibold cursor-pointer hover:bg-blue-100 transition">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span id="post-file-label">Upload File (Local Preview)</span>
+              <input id="new-post-file" type="file" accept="image/*" class="hidden" onchange="handlePostFileSelect(this)" />
+            </label>
+          </div>
+
+          <div class="pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1 sm:gap-2">
+              <button type="button" onclick="togglePostMediaInputs()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-[#3a3b3c] text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition">
+                <i data-lucide="image" class="w-4 h-4"></i>
+                <span>Photo / Media</span>
+              </button>
+              <button type="button" onclick="navigateTo('reels')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-[#3a3b3c] text-xs font-semibold text-rose-500 transition">
+                <i data-lucide="video" class="w-4 h-4"></i>
+                <span>Short Reel</span>
+              </button>
+            </div>
+            <button type="button" onclick="createNewPost()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+              Publish Post
+            </button>
+          </div>
+        </div>
+
+        <!-- Feed Stream -->
+        <div class="space-y-4">
+          ${postsHtml}
+        </div>
+      `;
+    }
+
+    function togglePostMediaInputs() {
+      document.getElementById('post-media-inputs').classList.toggle('hidden');
+    }
+
+    function handlePostFileSelect(input) {
+      const file = input.files[0];
+      if (file) {
+        document.getElementById('post-file-label').textContent = file.name.slice(0, 22);
+      }
+    }
+
+    async function createNewPost() {
+      const contentEl = document.getElementById('new-post-content');
+      const urlEl = document.getElementById('new-post-image-url');
+      const fileEl = document.getElementById('new-post-file');
+
+      const content = contentEl.value.trim();
+      let mediaUrl = urlEl ? urlEl.value.trim() : '';
+      const file = fileEl && fileEl.files ? fileEl.files[0] : null;
+
+      if (!content && !mediaUrl && !file) {
+        showToast('Write something or attach an image first.', 'error');
+        return;
+      }
+      if (file) {
+        
+          mediaUrl = URL.createObjectURL(file);
+        
+      }
+
+      const newPost = {
+        id: 'p_' + Date.now(),
+        user_id: appState.currentUser.id,
+        content,
+        media_url: mediaUrl,
+        media_type: mediaUrl ? 'image' : 'none',
+        is_reel: false,
+        created_at: new Date().toISOString(),
+        likes: [],
+        comments: [],
+      };
+
+      
+
+      appState.posts.unshift(newPost);
+      renderCurrentModule();
+      showToast('Post published to News Feed!', 'success');
+    }
+
+    function renderPostCard(post) {
+      const author = getUserById(post.user_id);
+      const isLiked = post.likes.includes(appState.currentUser.id);
+      const isSaved = appState.savedPostIds.includes(post.id);
+
+      const commentsHtml = post.comments.map(c => {
+        const cUser = getUserById(c.user_id);
+        return `
+          <div class="flex items-start gap-2 text-xs">
+            <img src="${cUser.avatar_url}" class="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5" />
+            <div class="bg-[#f0f2f5] dark:bg-[#3a3b3c] rounded-2xl px-3 py-2 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold">${cUser.full_name}</span>
+                <span class="text-[10px] text-gray-400">${timeAgo(c.created_at)}</span>
+              </div>
+              <p class="text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(c.content)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <article class="bg-white dark:bg-[#242526] rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-800 overflow-hidden">
+          <!-- Post Header -->
+          <div class="p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <img src="${author.avatar_url}" alt="${author.full_name}" class="w-10 h-10 rounded-full object-cover" />
+              <div>
+                <h4 class="font-bold text-sm leading-tight">${author.full_name}</h4>
+                <p class="text-xs text-gray-500 dark:text-gray-400">${author.department || 'CSE'} • ${timeAgo(post.created_at)}</p>
+              </div>
+            </div>
+            <button onclick="toggleSavePost('${post.id}')" title="${isSaved ? 'Remove from Saved' : 'Save Post'}"
+              class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition ${isSaved ? 'text-brand-600' : 'text-gray-400'}">
+              <i data-lucide="bookmark" class="w-5 h-5 ${isSaved ? 'fill-current' : ''}"></i>
+            </button>
+          </div>
+
+          <!-- Post Content -->
+          <div class="px-4 pb-3 text-sm leading-relaxed whitespace-pre-line">${escapeHtml(post.content)}</div>
+
+          <!-- Optional Media -->
+          ${post.media_url ? `
+            <div class="bg-black/5 dark:bg-black/30 max-h-[420px] overflow-hidden flex items-center justify-center">
+              <img src="${post.media_url}" alt="Post attachment" class="w-full h-auto max-h-[420px] object-cover" onerror="this.style.display='none'" />
+            </div>
+          ` : ''}
+
+          <!-- Metrics Bar -->
+          <div class="px-4 py-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-gray-800">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center">
+                <i data-lucide="thumbs-up" class="w-3 h-3"></i>
+              </span>
+              <span>${post.likes.length} ${post.likes.length === 1 ? 'Like' : 'Likes'}</span>
+            </div>
+            <div>
+              <span>${post.comments.length} ${post.comments.length === 1 ? 'Comment' : 'Comments'}</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="px-2 py-1 grid grid-cols-3 gap-1 border-b border-gray-100 dark:border-gray-800">
+            <button onclick="toggleLikePost('${post.id}')"
+              class="py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition ${isLiked ? 'text-brand-600' : 'text-gray-600 dark:text-gray-300'}">
+              <i data-lucide="thumbs-up" class="w-4 h-4 ${isLiked ? 'fill-current' : ''}"></i>
+              <span>${isLiked ? 'Liked' : 'Like'}</span>
+            </button>
+            <button onclick="focusCommentInput('${post.id}')"
+              class="py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition">
+              <i data-lucide="message-square" class="w-4 h-4"></i>
+              <span>Comment</span>
+            </button>
+            <button onclick="toggleSavePost('${post.id}')"
+              class="py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition ${isSaved ? 'text-purple-600 dark:text-purple-400' : 'text-gray-600 dark:text-gray-300'}">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+              <span>${isSaved ? 'Saved' : 'Save'}</span>
+            </button>
+          </div>
+
+          <!-- Comments Section -->
+          <div class="p-4 space-y-3 bg-gray-50/50 dark:bg-[#1e1f20]/50">
+            <div class="space-y-2.5">${commentsHtml}</div>
+            <div class="flex items-center gap-2">
+              <img src="${appState.currentUser.avatar_url}" class="w-7 h-7 rounded-full object-cover shrink-0" />
+              <input id="comment-input-${post.id}" type="text" placeholder="Write a comment..."
+                onkeydown="if(event.key==='Enter') addCommentToPost('${post.id}')"
+                class="flex-1 px-3.5 py-1.5 rounded-full bg-[#f0f2f5] dark:bg-[#3a3b3c] text-xs focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              <button onclick="addCommentToPost('${post.id}')" class="p-2 rounded-full text-brand-600 hover:bg-brand-600/10 transition">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    async function toggleLikePost(postId) {
+      const post = appState.posts.find(p => p.id === postId);
+      if (!post) return;
+      const uid = appState.currentUser.id;
+      const idx = post.likes.indexOf(uid);
+
+      if (idx > -1) {
+        post.likes.splice(idx, 1);
+        
+      } else {
+        post.likes.push(uid);
+        
+      }
+      renderCurrentModule();
+    }
+
+    function focusCommentInput(postId) {
+      const el = document.getElementById(`comment-input-${postId}`);
+      if (el) el.focus();
+    }
+
+    async function addCommentToPost(postId) {
+      const input = document.getElementById(`comment-input-${postId}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = appState.posts.find(p => p.id === postId);
+      if (!post) return;
+
+      const newComment = {
+        id: 'c_' + Date.now(),
+        user_id: appState.currentUser.id,
+        content: text,
+        created_at: new Date().toISOString(),
+      };
+
+      post.comments.push(newComment);
+      
+
+      renderCurrentModule();
+      showToast('Comment added!', 'success');
+    }
+
+    async function toggleSavePost(postId) {
+      const idx = appState.savedPostIds.indexOf(postId);
+      if (idx > -1) {
+        appState.savedPostIds.splice(idx, 1);
+        
+        showToast('Removed from Saved Collections.', 'info');
+      } else {
+        appState.savedPostIds.push(postId);
+        
+        showToast('Saved to your Collections!', 'success');
+      }
+      renderCurrentModule();
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 2: REELS / SHORT VIDEOS
+    // -------------------------------------------------------------------------
+    function renderReelsModule() {
+      const reelsCards = appState.reels.map(reel => {
+        const author = getUserById(reel.user_id);
+        const liked = reel.likes.includes(appState.currentUser.id);
+        return `
+          <div class="bg-gray-950 text-white rounded-2xl overflow-hidden shadow-lg border border-gray-800 relative">
+            <video src="${reel.video_url}" controls loop muted playsinline class="w-full max-h-[480px] object-cover bg-black"></video>
+            <div class="p-4 bg-gradient-to-t from-black via-black/90 to-transparent flex items-end justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2.5">
+                  <img src="${author.avatar_url}" class="w-9 h-9 rounded-full border border-white/40" />
+                  <div>
+                    <p class="font-bold text-sm">${author.full_name}</p>
+                    <p class="text-[11px] text-gray-400">${timeAgo(reel.created_at)}</p>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-200">${escapeHtml(reel.caption)}</p>
+              </div>
+              <div class="flex flex-col items-center gap-3 shrink-0">
+                <button onclick="toggleLikeReel('${reel.id}')" class="flex flex-col items-center gap-1">
+                  <span class="w-10 h-10 rounded-full ${liked ? 'bg-rose-600' : 'bg-white/15'} flex items-center justify-center transition">
+                    <i data-lucide="heart" class="w-5 h-5 ${liked ? 'fill-current' : ''}"></i>
+                  </span>
+                  <span class="text-xs font-semibold">${reel.likes.length}</span>
+                </button>
+                <div class="flex flex-col items-center gap-1">
+                  <span class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                  </span>
+                  <span class="text-xs font-semibold">${reel.commentsCount}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold">Reels & Short Videos</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Watch and share short campus & tech clips</p>
+          </div>
+          <button onclick="openCreateReelModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Post Reel</span>
+          </button>
+        </div>
+        <div class="space-y-4">${reelsCards}</div>
+      `;
+    }
+
+    function toggleLikeReel(reelId) {
+      const reel = appState.reels.find(r => r.id === reelId);
+      if (!reel) return;
+      const uid = appState.currentUser.id;
+      const idx = reel.likes.indexOf(uid);
+      if (idx > -1) reel.likes.splice(idx, 1);
+      else reel.likes.push(uid);
+      renderCurrentModule();
+    }
+
+    function openCreateReelModal() {
+      openActionModal('Share Short Video / Reel', `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Caption</label>
+            <input id="reel-caption-input" type="text" placeholder="Describe your short video..." class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">MP4 Video URL (or leave default sample)</label>
+            <input id="reel-url-input" type="url" value="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-playing-on-a-computer-43527-large.mp4" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm" />
+          </div>
+          <button onclick="submitNewReel()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Publish Reel</button>
+        </div>
+      `);
+    }
+
+    function submitNewReel() {
+      const caption = document.getElementById('reel-caption-input').value.trim() || 'New campus tech reel! 🚀';
+      const videoUrl = document.getElementById('reel-url-input').value.trim();
+      appState.reels.unshift({
+        id: 'r_' + Date.now(),
+        user_id: appState.currentUser.id,
+        caption,
+        video_url: videoUrl,
+        likes: [appState.currentUser.id],
+        commentsCount: 0,
+        created_at: new Date().toISOString(),
+      });
+      closeActionModal();
+      renderCurrentModule();
+      showToast('Reel published!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 3: FRIENDS & CONNECTION REQUESTS
+    // -------------------------------------------------------------------------
+    function renderFriendsModule() {
+      const uid = appState.currentUser.id;
+      const incoming = appState.friendRequests.filter(r => r.receiver_id === uid && r.status === 'pending');
+      const outgoingIds = appState.friendRequests.filter(r => r.sender_id === uid && r.status === 'pending').map(r => r.receiver_id);
+      const suggestions = appState.profiles.filter(p =>
+        p.id !== uid &&
+        !appState.friendships.includes(p.id) &&
+        !incoming.some(r => r.sender_id === p.id)
+      );
+
+      return `
+        <!-- Incoming Requests -->
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-3">
+          <h2 class="text-lg font-bold">Friend Requests (${incoming.length})</h2>
+          ${incoming.length === 0 ? `<p class="text-xs text-gray-500">No pending friend requests right now.</p>` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${incoming.map(req => {
+                const sender = getUserById(req.sender_id);
+                return `
+                  <div class="p-3 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center gap-3">
+                    <img src="${sender.avatar_url}" class="w-12 h-12 rounded-full object-cover" />
+                    <div class="flex-1 min-w-0">
+                      <p class="font-bold text-sm truncate">${sender.full_name}</p>
+                      <p class="text-xs text-gray-500 truncate">${sender.department || 'CSE'}</p>
+                      <div class="flex gap-2 mt-2">
+                        <button onclick="respondFriendRequest('${req.id}', 'accepted')" class="flex-1 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold">Confirm</button>
+                        <button onclick="respondFriendRequest('${req.id}', 'declined')" class="flex-1 py-1.5 rounded-lg bg-gray-200 dark:bg-gray-700 text-xs font-semibold">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- People You May Know -->
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-3">
+          <h2 class="text-lg font-bold">People You May Know</h2>
+          ${suggestions.length === 0 ? `<p class="text-xs text-gray-500">You've connected with everyone on campus!</p>` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${suggestions.map(person => {
+                const isSent = outgoingIds.includes(person.id);
+                return `
+                  <div class="p-3 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center gap-3">
+                    <img src="${person.avatar_url}" class="w-12 h-12 rounded-full object-cover" />
+                    <div class="flex-1 min-w-0">
+                      <p class="font-bold text-sm truncate">${person.full_name}</p>
+                      <p class="text-xs text-gray-500 truncate">${person.bio || 'CSE Student'}</p>
+                      <button onclick="sendFriendRequest('${person.id}')" ${isSent ? 'disabled' : ''}
+                        class="mt-2 w-full py-1.5 rounded-lg text-xs font-semibold transition ${isSent ? 'bg-gray-200 dark:bg-gray-700 text-gray-500' : 'bg-brand-600/15 text-brand-600 hover:bg-brand-600 hover:text-white'}">
+                        ${isSent ? 'Request Sent ✓' : '+ Add Friend'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- Current Friends -->
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-3">
+          <h2 class="text-lg font-bold">Your Friends (${appState.friendships.length})</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${appState.friendships.map(fid => {
+              const friend = getUserById(fid);
+              return `
+                <div class="p-3 rounded-xl bg-gray-50 dark:bg-[#2c2d2e] flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="${friend.avatar_url}" class="w-10 h-10 rounded-full object-cover" />
+                    <div class="truncate">
+                      <p class="font-bold text-sm truncate">${friend.full_name}</p>
+                      <p class="text-[11px] text-gray-500 truncate">${friend.department || 'CSE'}</p>
+                    </div>
+                  </div>
+                  <button onclick="openChatWith('${friend.id}')" class="px-3 py-1.5 rounded-lg bg-brand-600/10 text-brand-600 text-xs font-semibold hover:bg-brand-600 hover:text-white transition">
+                    Message
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function respondFriendRequest(reqId, decision) {
+      const req = appState.friendRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = decision;
+      if (decision === 'accepted' && !appState.friendships.includes(req.sender_id)) {
+        appState.friendships.push(req.sender_id);
+        showToast(`You are now friends with ${getUserById(req.sender_id).full_name}!`, 'success');
+      } else {
+        showToast('Friend request removed.', 'info');
+      }
+      
+      updateBadges();
+      renderRightSidebar();
+      renderCurrentModule();
+    }
+
+    function sendFriendRequest(receiverId) {
+      appState.friendRequests.push({
+        id: 'fr_' + Date.now(),
+        sender_id: appState.currentUser.id,
+        receiver_id: receiverId,
+        status: 'pending',
+      });
+      
+      showToast(`Friend request sent to ${getUserById(receiverId).full_name}!`, 'success');
+      renderCurrentModule();
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 4: USER PROFILE & TIMELINE
+    // -------------------------------------------------------------------------
+    function renderProfileModule() {
+      const user = appState.currentUser;
+      const myPosts = appState.posts.filter(p => p.user_id === user.id);
+
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-800 overflow-hidden">
+          <!-- Cover Photo -->
+          <div class="h-44 sm:h-52 bg-gradient-to-r from-brand-600 to-indigo-700 relative">
+            <img src="${user.cover_url || DEMO_CURRENT_USER.cover_url}" alt="Cover" class="w-full h-full object-cover" />
+          </div>
+
+          <!-- Avatar & Bio Header -->
+          <div class="px-5 pb-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-12 sm:-mt-14 gap-4">
+              <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28">
+                  <img src="${user.avatar_url}" alt="${user.full_name}" class="w-full h-full rounded-full object-cover border-4 border-white dark:border-[#242526] bg-white shadow-md" />
+                  <label title="Upload New Avatar" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center cursor-pointer shadow hover:bg-brand-700 transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(this)" />
+                  </label>
+                </div>
+                <div class="pt-1">
+                  <h1 class="text-2xl font-extrabold">${user.full_name}</h1>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">${user.department || 'Computer Science & Engineering'} • ${appState.friendships.length} Friends</p>
+                </div>
+              </div>
+              <button onclick="openEditProfileModal()" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] hover:bg-gray-200 dark:hover:bg-gray-700 text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto transition">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>Edit Profile</span>
+              </button>
+            </div>
+
+            <p class="mt-4 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">${escapeHtml(user.bio || '')}</p>
+          </div>
+        </div>
+
+        <!-- User's Own Posts -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-gray-500 px-1">Your Posts (${myPosts.length})</h3>
+          ${myPosts.length === 0 ? `<div class="bg-white dark:bg-[#242526] rounded-2xl p-6 text-center text-sm text-gray-500">You haven't posted anything yet.</div>` : myPosts.map(p => renderPostCard(p)).join('')}
+        </div>
+      `;
+    }
+
+    async function handleAvatarUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      let newAvatarUrl = URL.createObjectURL(file);
+
+      
+
+      appState.currentUser.avatar_url = newAvatarUrl;
+      updateUserChrome();
+      renderCurrentModule();
+      showToast('Profile picture updated!', 'success');
+    }
+
+    function openEditProfileModal() {
+      const u = appState.currentUser;
+      openActionModal('Edit Profile Details', `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Full Name</label>
+            <input id="edit-prof-name" type="text" value="${escapeHtml(u.full_name)}" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Department / Role</label>
+            <input id="edit-prof-dept" type="text" value="${escapeHtml(u.department || '')}" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Bio</label>
+            <textarea id="edit-prof-bio" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm">${escapeHtml(u.bio || '')}</textarea>
+          </div>
+          <button onclick="saveProfileEdits()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Save Changes</button>
+        </div>
+      `);
+    }
+
+    async function saveProfileEdits() {
+      const full_name = document.getElementById('edit-prof-name').value.trim() || appState.currentUser.full_name;
+      const department = document.getElementById('edit-prof-dept').value.trim();
+      const bio = document.getElementById('edit-prof-bio').value.trim();
+
+      appState.currentUser.full_name = full_name;
+      appState.currentUser.department = department;
+      appState.currentUser.bio = bio;
+
+      
+
+      closeActionModal();
+      updateUserChrome();
+      renderCurrentModule();
+      showToast('Profile updated!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 5: NOTIFICATIONS
+    // -------------------------------------------------------------------------
+    function renderNotificationsModule() {
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold">Notifications</h2>
+              <p class="text-xs text-gray-500">Activity alerts for likes, comments & friend requests</p>
+            </div>
+            <button onclick="markAllNotificationsRead()" class="px-3 py-1.5 rounded-xl bg-brand-600/10 text-brand-600 text-xs font-semibold hover:bg-brand-600 hover:text-white transition">
+              Mark all as read
+            </button>
+          </div>
+
+          <div class="divide-y divide-gray-100 dark:divide-gray-800">
+            ${appState.notifications.map(n => {
+              const actor = getUserById(n.actor_id);
+              const iconMap = { like: 'thumbs-up', comment: 'message-square', friend_request: 'user-plus' };
+              return `
+                <div class="py-3 flex items-center justify-between gap-3 ${!n.is_read ? 'bg-blue-50/50 dark:bg-blue-950/20 -mx-2 px-2 rounded-xl' : ''}">
+                  <div class="flex items-center gap-3">
+                    <div class="relative">
+                      <img src="${actor.avatar_url}" class="w-11 h-11 rounded-full object-cover" />
+                      <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center">
+                        <i data-lucide="${iconMap[n.type] || 'bell'}" class="w-3 h-3"></i>
+                      </span>
+                    </div>
+                    <div>
+                      <p class="text-sm ${!n.is_read ? 'font-semibold' : ''}">${escapeHtml(n.message)}</p>
+                      <span class="text-xs text-brand-600 font-medium">${timeAgo(n.created_at)}</span>
+                    </div>
+                  </div>
+                  ${!n.is_read ? `<span class="w-2.5 h-2.5 rounded-full bg-brand-600 shrink-0"></span>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function markAllNotificationsRead() {
+      appState.notifications.forEach(n => n.is_read = true);
+      updateBadges();
+      renderCurrentModule();
+      showToast('All notifications marked as read.', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 6: ONE-TO-ONE MESSENGER
+    // -------------------------------------------------------------------------
+    function renderMessengerModule() {
+      const contacts = appState.profiles.filter(p => p.id !== appState.currentUser.id);
+      const partner = getUserById(activeChatPartnerId);
+      const thread = appState.messages.filter(m =>
+        (m.sender_id === appState.currentUser.id && m.receiver_id === partner.id) ||
+        (m.sender_id === partner.id && m.receiver_id === appState.currentUser.id)
+      );
+
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-800 overflow-hidden grid grid-cols-1 sm:grid-cols-12 h-[560px]">
+          <!-- Contacts List -->
+          <div class="sm:col-span-4 border-b sm:border-b-0 sm:border-r border-gray-200 dark:border-gray-800 flex flex-col overflow-hidden">
+            <div class="p-3.5 border-b border-gray-100 dark:border-gray-800 font-bold text-sm flex items-center justify-between">
+              <span>Chats</span>
+              <span class="text-[11px] font-normal text-emerald-500">Realtime</span>
+            </div>
+            <div class="flex sm:flex-col overflow-x-auto sm:overflow-y-auto p-2 gap-1">
+              ${contacts.map(c => `
+                <button onclick="openChatWith('${c.id}')"
+                  class="flex items-center gap-2.5 p-2 rounded-xl shrink-0 sm:shrink text-left transition ${c.id === partner.id ? 'bg-brand-600/10 text-brand-600' : 'hover:bg-gray-100 dark:hover:bg-[#3a3b3c]'}">
+                  <div class="relative">
+                    <img src="${c.avatar_url}" class="w-9 h-9 rounded-full object-cover" />
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#242526]"></span>
+                  </div>
+                  <div class="truncate max-w-[110px] sm:max-w-none">
+                    <p class="text-xs font-bold truncate">${c.full_name}</p>
+                    <p class="hidden sm:block text-[11px] text-gray-500 truncate">${c.department || 'Online'}</p>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Active Chat Thread -->
+          <div class="sm:col-span-8 flex flex-col h-full overflow-hidden">
+            <!-- Chat Header -->
+            <div class="p-3.5 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3">
+              <img src="${partner.avatar_url}" class="w-9 h-9 rounded-full object-cover" />
+              <div>
+                <h3 class="text-sm font-bold leading-tight">${partner.full_name}</h3>
+                <p class="text-[11px] text-emerald-500 font-medium">● Active now</p>
+              </div>
+            </div>
+
+            <!-- Messages Scroll Area -->
+            <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-gray-50/60 dark:bg-[#18191a]/60">
+              ${thread.length === 0 ? `<p class="text-center text-xs text-gray-400 pt-10">Start a conversation with ${partner.full_name}!</p>` : thread.map(m => {
+                const isMine = m.sender_id === appState.currentUser.id;
+                return `
+                  <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm ${isMine ? 'bg-brand-600 text-white rounded-br-sm' : 'bg-white dark:bg-[#3a3b3c] shadow-sm rounded-bl-sm'}">
+                      <p>${escapeHtml(m.content)}</p>
+                      <span class="block text-[10px] mt-1 opacity-70 text-right">${timeAgo(m.created_at)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Message Composer -->
+            <div class="p-3 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2">
+              <input id="chat-message-input" type="text" placeholder="Type a message..."
+                onkeydown="if(event.key==='Enter') sendChatMessage()"
+                class="flex-1 px-4 py-2 rounded-full bg-[#f0f2f5] dark:bg-[#3a3b3c] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              <button onclick="sendChatMessage()" class="p-2.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white transition">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openChatWith(partnerId) {
+      activeChatPartnerId = partnerId;
+      navigateTo('messenger');
+      setTimeout(() => {
+        const box = document.getElementById('chat-messages-box');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 50);
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chat-message-input');
+      if (!input) return;
+      const content = input.value.trim();
+      if (!content) return;
+
+      const msg = {
+        id: 'm_' + Date.now(),
+        sender_id: appState.currentUser.id,
+        receiver_id: activeChatPartnerId,
+        content,
+        created_at: new Date().toISOString(),
+      };
+
+      appState.messages.push(msg);
+
+      
+        // Simulate friendly auto-reply in Demo Mode
+        const partner = getUserById(activeChatPartnerId);
+        setTimeout(() => {
+          appState.messages.push({
+            id: 'm_reply_' + Date.now(),
+            sender_id: partner.id,
+            receiver_id: appState.currentUser.id,
+            content: `Got it! Thanks for reaching out, ${appState.currentUser.full_name.split(' ')[0]} 👍`,
+            created_at: new Date().toISOString(),
+          });
+          if (currentRoute === 'messenger') {
+            renderCurrentModule();
+            const box = document.getElementById('chat-messages-box');
+            if (box) box.scrollTop = box.scrollHeight;
+          }
+        }, 900);
+      
+
+      renderCurrentModule();
+      const box = document.getElementById('chat-messages-box');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 7: COMMUNITIES & GROUPS
+    // -------------------------------------------------------------------------
+    function renderGroupsModule() {
+      const uid = appState.currentUser.id;
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold">Communities & Groups</h2>
+            <p class="text-xs text-gray-500">Join interest-based campus & developer groups</p>
+          </div>
+          <button onclick="openCreateGroupModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Create Group</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+          ${appState.groups.map(g => {
+            const isMember = g.members.includes(uid);
+            return `
+              <div class="bg-white dark:bg-[#242526] rounded-2xl overflow-hidden shadow-sm border border-gray-200/80 dark:border-gray-800">
+                <img src="${g.cover_url}" alt="${g.name}" class="w-full h-36 object-cover" />
+                <div class="p-4 space-y-2">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold">${g.category}</span>
+                      <h3 class="text-base font-bold mt-1">${escapeHtml(g.name)}</h3>
+                      <p class="text-xs text-gray-500">${g.members.length} members</p>
+                    </div>
+                    <button onclick="toggleJoinGroup('${g.id}')"
+                      class="px-4 py-2 rounded-xl text-xs font-bold transition ${isMember ? 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200' : 'bg-brand-600 text-white hover:bg-brand-700'}">
+                      ${isMember ? 'Joined ✓' : 'Join Group'}
+                    </button>
+                  </div>
+                  <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">${escapeHtml(g.description)}</p>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleJoinGroup(groupId) {
+      const group = appState.groups.find(g => g.id === groupId);
+      if (!group) return;
+      const uid = appState.currentUser.id;
+      const idx = group.members.indexOf(uid);
+      if (idx > -1) {
+        group.members.splice(idx, 1);
+        showToast(`Left ${group.name}`, 'info');
+      } else {
+        group.members.push(uid);
+        showToast(`Joined ${group.name}!`, 'success');
+      }
+      renderCurrentModule();
+    }
+
+    function openCreateGroupModal() {
+      openActionModal('Create New Community Group', `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Group Name</label>
+            <input id="group-name-input" type="text" placeholder="e.g., Cloud Computing Club" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Category</label>
+            <input id="group-cat-input" type="text" value="Technology" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Description</label>
+            <textarea id="group-desc-input" rows="3" placeholder="What is this community about?" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm"></textarea>
+          </div>
+          <button onclick="submitNewGroup()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Create Group</button>
+        </div>
+      `);
+    }
+
+    function submitNewGroup() {
+      const name = document.getElementById('group-name-input').value.trim();
+      if (!name) return showToast('Enter a group name.', 'error');
+      const category = document.getElementById('group-cat-input').value.trim() || 'Community';
+      const description = document.getElementById('group-desc-input').value.trim() || 'Student community group.';
+
+      appState.groups.unshift({
+        id: 'g_' + Date.now(),
+        name,
+        category,
+        description,
+        cover_url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80',
+        members: [appState.currentUser.id],
+      });
+      closeActionModal();
+      renderCurrentModule();
+      showToast('Community group created!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 8: SAVED COLLECTIONS
+    // -------------------------------------------------------------------------
+    function renderSavedModule() {
+      const savedPosts = appState.posts.filter(p => appState.savedPostIds.includes(p.id));
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800">
+          <h2 class="text-lg font-bold">Saved Collections (${savedPosts.length})</h2>
+          <p class="text-xs text-gray-500">Posts you bookmarked from the News Feed for later reference</p>
+        </div>
+        ${savedPosts.length === 0 ? `
+          <div class="bg-white dark:bg-[#242526] rounded-2xl p-8 text-center space-y-2 border border-gray-200/80 dark:border-gray-800">
+            <p class="text-sm font-semibold">No saved posts yet</p>
+            <p class="text-xs text-gray-500">Tap the bookmark icon on any post in your News Feed to save it here.</p>
+          </div>
+        ` : savedPosts.map(p => renderPostCard(p)).join('')}
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 9: EVENTS
+    // -------------------------------------------------------------------------
+    function renderEventsModule() {
+      const uid = appState.currentUser.id;
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold">Campus & Tech Events</h2>
+            <p class="text-xs text-gray-500">Discover hackathons, workshops, and project demos</p>
+          </div>
+          <button onclick="openCreateEventModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Host Event</span>
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          ${appState.events.map(ev => {
+            const isInterested = ev.interested_users.includes(uid);
+            const dateFormatted = new Date(ev.event_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            return `
+              <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <span class="text-xs font-bold text-rose-500 uppercase tracking-wide">${dateFormatted}</span>
+                    <h3 class="text-base font-bold mt-0.5">${escapeHtml(ev.title)}</h3>
+                    <p class="text-xs text-gray-500 flex items-center gap-1 mt-1">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                      <span>${escapeHtml(ev.location)}</span>
+                    </p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[11px] font-semibold shrink-0">${ev.category}</span>
+                </div>
+                <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">${escapeHtml(ev.description)}</p>
+                <div class="pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                  <span class="text-xs text-gray-500">${ev.interested_users.length} students interested</span>
+                  <button onclick="toggleEventInterest('${ev.id}')"
+                    class="px-4 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${isInterested ? 'bg-amber-500 text-white' : 'bg-gray-100 dark:bg-[#3a3b3c] hover:bg-amber-500/15 hover:text-amber-600'}">
+                    <i data-lucide="star" class="w-3.5 h-3.5 ${isInterested ? 'fill-current' : ''}"></i>
+                    <span>${isInterested ? 'Interested ✓' : 'Mark Interested'}</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleEventInterest(eventId) {
+      const ev = appState.events.find(e => e.id === eventId);
+      if (!ev) return;
+      const uid = appState.currentUser.id;
+      const idx = ev.interested_users.indexOf(uid);
+      if (idx > -1) ev.interested_users.splice(idx, 1);
+      else ev.interested_users.push(uid);
+      renderRightSidebar();
+      renderCurrentModule();
+    }
+
+    function openCreateEventModal() {
+      openActionModal('Create Campus Event', `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Event Title</label>
+            <input id="ev-title-input" type="text" placeholder="e.g., AI Symposium 2026" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Location</label>
+            <input id="ev-loc-input" type="text" placeholder="CSE Seminar Hall" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Description</label>
+            <textarea id="ev-desc-input" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#3a3b3c] text-sm"></textarea>
+          </div>
+          <button onclick="submitNewEvent()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm">Publish Event</button>
+        </div>
+      `);
+    }
+
+    function submitNewEvent() {
+      const title = document.getElementById('ev-title-input').value.trim();
+      if (!title) return showToast('Enter an event title.', 'error');
+      const location = document.getElementById('ev-loc-input').value.trim() || 'Main Campus';
+      const description = document.getElementById('ev-desc-input').value.trim() || 'Join us for this upcoming event!';
+
+      appState.events.unshift({
+        id: 'e_' + Date.now(),
+        title,
+        location,
+        description,
+        event_date: new Date(Date.now() + 86400000 * 7).toISOString(),
+        category: 'Campus Event',
+        interested_users: [appState.currentUser.id],
+      });
+      closeActionModal();
+      renderRightSidebar();
+      renderCurrentModule();
+      showToast('Event created!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 10: GLOBAL LIVE SEARCH & MOBILE MENU
+    // -------------------------------------------------------------------------
+    function renderSearchModule() {
+      const q = searchQuery;
+      const matchedPeople = appState.profiles.filter(p => p.full_name.toLowerCase().includes(q) || (p.bio || '').toLowerCase().includes(q));
+      const matchedPosts = appState.posts.filter(p => p.content.toLowerCase().includes(q));
+      const matchedGroups = appState.groups.filter(g => g.name.toLowerCase().includes(q) || g.description.toLowerCase().includes(q));
+      const matchedEvents = appState.events.filter(e => e.title.toLowerCase().includes(q));
+
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800">
+          <h2 class="text-base font-bold">Search Results for "${escapeHtml(searchQuery)}"</h2>
+          <p class="text-xs text-gray-500">${matchedPeople.length} people • ${matchedPosts.length} posts • ${matchedGroups.length} groups • ${matchedEvents.length} events</p>
+        </div>
+
+        ${matchedPeople.length > 0 ? `
+          <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase text-gray-500">People</h3>
+            ${matchedPeople.map(p => `
+              <div class="flex items-center justify-between py-1.5">
+                <div class="flex items-center gap-3">
+                  <img src="${p.avatar_url}" class="w-10 h-10 rounded-full object-cover" />
+                  <div>
+                    <p class="text-sm font-bold">${p.full_name}</p>
+                    <p class="text-xs text-gray-500">${p.bio || ''}</p>
+                  </div>
+                </div>
+                <button onclick="openChatWith('${p.id}')" class="px-3 py-1.5 rounded-lg bg-brand-600/10 text-brand-600 text-xs font-semibold">Message</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${matchedGroups.length > 0 ? `
+          <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-2">
+            <h3 class="text-xs font-bold uppercase text-gray-500">Groups</h3>
+            ${matchedGroups.map(g => `
+              <div class="flex items-center justify-between py-1">
+                <div>
+                  <p class="text-sm font-bold">${g.name}</p>
+                  <p class="text-xs text-gray-500">${g.members.length} members</p>
+                </div>
+                <button onclick="navigateTo('groups')" class="text-xs font-semibold text-brand-600">View</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${matchedPosts.map(p => renderPostCard(p)).join('')}
+      `;
+    }
+
+    function renderMobileMenuModule() {
+      const u = appState.currentUser;
+      return `
+        <div class="bg-white dark:bg-[#242526] rounded-2xl p-4 shadow-sm border border-gray-200/80 dark:border-gray-800 space-y-4">
+          <div onclick="navigateTo('profile')" class="flex items-center gap-3 p-2 rounded-xl bg-gray-50 dark:bg-[#3a3b3c] cursor-pointer">
+            <img src="${u.avatar_url}" class="w-12 h-12 rounded-full object-cover" />
+            <div>
+              <p class="font-bold text-base">${u.full_name}</p>
+              <p class="text-xs text-brand-600 font-medium">View your profile</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="navigateTo('messenger')" class="p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 text-left space-y-1">
+              <i data-lucide="message-circle" class="w-5 h-5 text-indigo-500"></i>
+              <p class="text-sm font-bold">Messenger</p>
+            </button>
+            <button onclick="navigateTo('saved')" class="p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 text-left space-y-1">
+              <i data-lucide="bookmark" class="w-5 h-5 text-purple-500"></i>
+              <p class="text-sm font-bold">Saved</p>
+            </button>
+            <button onclick="navigateTo('events')" class="p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 text-left space-y-1">
+              <i data-lucide="calendar" class="w-5 h-5 text-amber-500"></i>
+              <p class="text-sm font-bold">Events</p>
+            </button>
+            <button onclick="navigateTo('notifications')" class="p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 text-left space-y-1">
+              <i data-lucide="bell" class="w-5 h-5 text-orange-500"></i>
+              <p class="text-sm font-bold">Alerts</p>
+            </button>
+          </div>
+<button onclick="handleLogout()" class="w-full py-3 rounded-xl bg-red-500/10 text-red-600 font-bold text-sm">
+            Sign Out
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RIGHT SIDEBAR WIDGETS
+    // =========================================================================
+    function renderRightSidebar() {
+      // Upcoming Event
+      const evContainer = document.getElementById('right-sidebar-event');
+      if (evContainer && appState.events.length > 0) {
+        const ev = appState.events[0];
+        evContainer.innerHTML = `
+          <div onclick="navigateTo('events')" class="cursor-pointer group">
+            <p class="text-sm font-bold group-hover:text-brand-600 transition">${escapeHtml(ev.title)}</p>
+            <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(ev.location)}</p>
+            <span class="inline-block mt-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">${ev.interested_users.length} going / interested</span>
+          </div>
+        `;
+      }
+
+      // Friend Requests
+      const reqContainer = document.getElementById('right-sidebar-requests');
+      const reqCard = document.getElementById('right-sidebar-requests-card');
+      if (reqContainer && appState.currentUser) {
+        const pending = appState.friendRequests.filter(r => r.receiver_id === appState.currentUser.id && r.status === 'pending');
+        if (pending.length === 0) {
+          reqCard.classList.add('hidden');
+        } else {
+          reqCard.classList.remove('hidden');
+          reqContainer.innerHTML = pending.slice(0, 2).map(req => {
+            const s = getUserById(req.sender_id);
+            return `
+              <div class="flex items-center gap-2.5">
+                <img src="${s.avatar_url}" class="w-10 h-10 rounded-full object-cover" />
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold truncate">${s.full_name}</p>
+                  <div class="flex gap-1.5 mt-1.5">
+                    <button onclick="respondFriendRequest('${req.id}', 'accepted')" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-semibold">Accept</button>
+                    <button onclick="respondFriendRequest('${req.id}', 'declined')" class="px-2.5 py-1 rounded-lg bg-gray-200 dark:bg-gray-700 text-[11px] font-semibold">Decline</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Contacts
+      const contactsContainer = document.getElementById('right-sidebar-contacts');
+      if (contactsContainer && appState.currentUser) {
+        const others = appState.profiles.filter(p => p.id !== appState.currentUser.id);
+        contactsContainer.innerHTML = others.map(c => `
+          <button onclick="openChatWith('${c.id}')" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-[#3a3b3c] transition text-left">
+            <div class="relative shrink-0">
+              <img src="${c.avatar_url}" class="w-8 h-8 rounded-full object-cover" />
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#242526]"></span>
+            </div>
+            <span class="text-xs font-semibold truncate">${c.full_name}</span>
+          </button>
+        `).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. UTILITIES (Action Modal, Toast Notifications, XSS Escaping)
+    // =========================================================================
+    function openActionModal(title, htmlBody) {
+      document.getElementById('action-modal-title').textContent = title;
+      document.getElementById('action-modal-body').innerHTML = htmlBody;
+      document.getElementById('action-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeActionModal() {
+      document.getElementById('action-modal').classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-gray-900 dark:bg-gray-800 text-white border border-gray-700',
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

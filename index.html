@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SocialConnect — Campus Community</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    *{font-family:Inter,system-ui,sans-serif} body{background:#f3f5f9}
+    .panel{background:white;border:1px solid #e8ebf1;border-radius:18px}
+    .navbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;text-align:left;font-weight:600;color:#475569}
+    .navbtn.active,.navbtn:hover{background:#eaf2ff;color:#1769e8}
+    .btn{padding:10px 15px;border-radius:11px;font-weight:700;font-size:13px}
+    .primary{background:#2563eb;color:white}.primary:hover{background:#1d4ed8}
+    .soft{background:#eff6ff;color:#2563eb}.danger{background:#fee2e2;color:#b91c1c}
+    input,textarea,select{outline:none}
+    .field{width:100%;padding:11px 13px;border:1px solid #dbe1ea;border-radius:11px;background:#f8fafc;font-size:14px}
+    .field:focus{border-color:#3b82f6;background:white}
+    .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#dbeafe}
+    .hidden{display:none!important}
+    .toast{position:fixed;right:20px;bottom:20px;background:#172554;color:white;padding:13px 18px;border-radius:12px;z-index:100;box-shadow:0 8px 30px #0002}
+    video{max-height:480px;background:#0f172a}
+    @media(max-width:900px){#leftbar,#rightbar{display:none}#layout{display:block}#main{max-width:100%}.mobile-nav{display:flex}}
+    .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e5e7eb;justify-content:space-around;padding:9px;z-index:20}
+  </style>
+</head>
+<body class="text-slate-800">
+  <div id="authView" class="min-h-screen flex items-center justify-center p-5">
+    <div class="max-w-5xl w-full grid md:grid-cols-2 gap-10 items-center">
+      <section class="space-y-5">
+        <div class="inline-flex items-center gap-2 bg-blue-100 text-blue-700 rounded-full px-4 py-2 text-xs font-bold">✦ OPEN INNOVATION PROJECT</div>
+        <h1 class="text-5xl md:text-6xl font-extrabold text-blue-600">SocialConnect</h1>
+        <p class="text-xl text-slate-600 leading-relaxed">Connect with classmates, share updates, explore campus communities, and collaborate in real time.</p>
+        <div class="panel p-5 text-sm text-slate-600 leading-7">
+          <b class="text-slate-800">Campus social network</b><br>
+          News Feed · Reels · Friends · Profile · Messenger · Groups · Saved Posts · Events · Notifications · Search
+          <p class="text-xs text-slate-400 mt-3">Powered by Supabase Authentication, PostgreSQL, Row Level Security and Storage.</p>
+        </div>
+      </section>
+      <section class="panel p-7 shadow-xl">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-5">
+          <button id="loginTab" class="btn primary" onclick="setAuthMode('login')">Log In</button>
+          <button id="signupTab" class="btn" onclick="setAuthMode('signup')">Sign Up</button>
+        </div>
+        <form id="authForm" class="space-y-3">
+          <div id="nameWrap" class="hidden"><label class="text-xs font-semibold">Full name</label><input id="fullName" class="field mt-1" placeholder="Your name"></div>
+          <div id="bioWrap" class="hidden"><label class="text-xs font-semibold">Department / Bio</label><input id="bio" class="field mt-1" placeholder="CSE Student"></div>
+          <div><label class="text-xs font-semibold">Email</label><input id="email" type="email" required class="field mt-1" placeholder="you@college.edu"></div>
+          <div><label class="text-xs font-semibold">Password</label><input id="password" type="password" minlength="6" required class="field mt-1" placeholder="At least 6 characters"></div>
+          <button id="authSubmit" class="btn primary w-full py-3" type="submit">Log In</button>
+        </form>
+        <p class="text-xs text-slate-400 mt-4">Create a Supabase project and add your URL and anon key in <code>js/supabase.js</code>.</p>
+      </section>
+    </div>
+  </div>
+
+  <div id="appView" class="hidden min-h-screen">
+    <header class="h-16 bg-white border-b sticky top-0 z-30 flex items-center justify-between px-4 md:px-7">
+      <div class="flex items-center gap-3"><div class="w-10 h-10 bg-blue-600 text-white rounded-xl grid place-items-center font-extrabold text-xl">S</div><b class="text-xl text-blue-600 hidden sm:block">SocialConnect</b></div>
+      <div class="max-w-md flex-1 mx-4"><input id="searchInput" class="field rounded-full" placeholder="Search people, posts, groups..." oninput="searchAll(this.value)"></div>
+      <div class="flex items-center gap-2"><button class="btn soft" onclick="go('notifications')"><i data-lucide="bell" class="w-4 h-4 inline"></i></button><button onclick="go('messenger')" class="btn soft"><i data-lucide="message-circle" class="w-4 h-4 inline"></i></button><button onclick="go('profile')"><img id="topAvatar" class="avatar"></button></div>
+    </header>
+    <div id="layout" class="max-w-[1450px] mx-auto grid grid-cols-12 gap-5 px-4 py-5">
+      <aside id="leftbar" class="col-span-3 space-y-2 sticky top-20 h-fit">
+        <div class="panel p-3 mb-3 flex items-center gap-3"><img id="sideAvatar" class="avatar"><div class="min-w-0"><b id="sideName" class="text-sm block truncate"></b><span id="sideBio" class="text-xs text-slate-400">Campus member</span></div></div>
+        <div id="navList" class="panel p-2">
+          <button class="navbtn active" data-page="feed" onclick="go('feed')">📰 News Feed</button>
+          <button class="navbtn" data-page="reels" onclick="go('reels')">🎬 Reels & Videos</button>
+          <button class="navbtn" data-page="friends" onclick="go('friends')">👥 Friends</button>
+          <button class="navbtn" data-page="groups" onclick="go('groups')">🌐 Groups</button>
+          <button class="navbtn" data-page="events" onclick="go('events')">📅 Campus Events</button>
+          <button class="navbtn" data-page="saved" onclick="go('saved')">🔖 Saved Posts</button>
+          <button class="navbtn" data-page="notifications" onclick="go('notifications')">🔔 Notifications</button>
+          <button class="navbtn" data-page="messenger" onclick="go('messenger')">💬 Messenger</button>
+          <button class="navbtn" data-page="profile" onclick="go('profile')">👤 My Profile</button>
+        </div>
+        <button onclick="logout()" class="navbtn text-red-600">↪ Sign Out</button>
+      </aside>
+      <main id="main" class="col-span-6 max-w-2xl w-full mx-auto space-y-4"></main>
+      <aside id="rightbar" class="col-span-3 space-y-4">
+        <div class="panel p-4"><h3 class="font-bold mb-3">Upcoming Events</h3><div id="sideEvents" class="text-sm text-slate-500">Loading...</div><button class="text-blue-600 text-xs font-bold mt-3" onclick="go('events')">View all events →</button></div>
+        <div class="panel p-4"><h3 class="font-bold mb-3">People</h3><div id="sidePeople" class="text-sm text-slate-500">Discover classmates</div><button class="text-blue-600 text-xs font-bold mt-3" onclick="go('friends')">Find friends →</button></div>
+      </aside>
+    </div>
+    <nav class="mobile-nav">
+      <button onclick="go('feed')">🏠<small class="block">Feed</small></button><button onclick="go('reels')">🎬<small class="block">Reels</small></button><button onclick="go('friends')">👥<small class="block">Friends</small></button><button onclick="go('messenger')">💬<small class="block">Chat</small></button><button onclick="go('profile')">👤<small class="block">Me</small></button>
+    </nav>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <div id="modal" class="hidden fixed inset-0 bg-slate-950/50 z-50 p-4 items-center justify-center"><div class="panel p-6 w-full max-w-lg max-h-[90vh] overflow-auto"><div class="flex justify-between items-center mb-4"><h2 id="modalTitle" class="font-bold text-lg"></h2><button onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
