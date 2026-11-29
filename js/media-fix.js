@@ -314,3 +314,48 @@ window.renderFriends = async function() {
  const demo=SC_DEMO_FRIENDS.map(f=>'<article class="panel p-4 flex items-center gap-3"><img class="avatar !w-14 !h-14" src="https://i.pravatar.cc/120?img='+f[2]+'"><div class="min-w-0 flex-1"><b class="text-sm">'+f[0]+'</b><p class="text-xs text-slate-400">'+f[1]+'</p><span class="text-[10px] text-slate-400">Suggested demo profile</span></div><span class="text-xs text-slate-400">Demo</span></article>').join("");
  $("main").innerHTML=shell("Friends & Classmates","Discover students and connect with your campus community")+'<section class="panel p-4 mb-4"><h3 class="font-bold mb-3">Friend Requests</h3>'+((requests||[]).map(r=>'<div class="flex items-center justify-between py-2"><span class="text-sm">'+esc(sm.get(r.sender_id)?.full_name||"Student")+'</span><button class="btn primary" onclick="respondFriend(\''+r.id+'\',\'accepted\')">Accept</button></div>').join("")||'<p class="text-sm text-slate-400">No pending requests.</p>')+'</section><h3 class="font-bold mb-3">People you may know</h3><div class="grid sm:grid-cols-2 gap-3">'+real+demo+'</div>';
 };
+
+
+// Final resilient renderers: sample cards stay visible even if Supabase is empty or temporarily unavailable.
+window.renderFeed = async function() {
+ let posts=[], feedWarning="";
+ try {
+  const q=await db.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
+  if(q.error) throw q.error;
+  posts=await attachProfiles(q.data||[]);
+  const ids=posts.map(p=>p.id);let likes=[],comments=[];
+  if(ids.length){
+   const [lr,cr]=await Promise.all([db.from("post_likes").select("post_id,user_id").in("post_id",ids),db.from("comments").select("post_id").in("post_id",ids)]);
+   if(lr.error)throw lr.error;if(cr.error)throw cr.error;likes=lr.data||[];comments=cr.data||[];
+  }
+  const lc={},cc={};likes.forEach(x=>lc[x.post_id]=(lc[x.post_id]||0)+1);comments.forEach(x=>cc[x.post_id]=(cc[x.post_id]||0)+1);
+  posts.forEach(p=>{p.like_count=lc[p.id]||0;p.comment_count=cc[p.id]||0;p.viewer_liked=likes.some(x=>x.post_id===p.id&&x.user_id===currentUser.id);});
+ } catch(err) { console.warn("Feed database read failed; showing sample posts:",err);feedWarning="Live posts could not be loaded right now. Sample posts are shown below."; }
+ const demo=SC_DEMO_POSTS.map(p=>'<article class="panel overflow-hidden"><div class="p-4 flex items-center gap-3"><img class="avatar" src="'+p.avatar+'" alt="'+p.name+'"><div><b class="text-sm">'+p.name+'</b><p class="text-xs text-slate-400">'+p.dept+' · '+p.time+' · Sample</p></div></div><p class="px-4 pb-3 text-sm">'+p.caption+'</p><img src="'+p.image+'" alt="Campus community photo" loading="lazy" class="w-full max-h-[520px] object-cover"><div class="px-4 py-2 text-xs text-slate-400 border-t">'+p.likes+' likes · '+p.comments+' comments · Sample post</div></article>').join("");
+ $("main").innerHTML='<section class="panel p-4 space-y-3"><div class="flex gap-3"><img class="avatar" src="'+(currentUser.profile.avatar_url||avatar(currentUser.profile.full_name))+'" alt="Your profile"><textarea id="postText" class="field" rows="2" placeholder="What is happening on campus?"></textarea></div><div class="flex flex-wrap items-center justify-between gap-2"><label class="text-sm text-blue-600 font-semibold cursor-pointer">📷 Photo or video<input id="postFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden"></label><span id="mediaFileName" class="text-xs text-slate-400"></span><button class="btn primary" onclick="createPost()">Publish Post</button></div></section>'+(feedWarning?'<p class="text-xs text-amber-700 px-1">'+feedWarning+'</p>':"")+'<div class="space-y-4">'+posts.map(postCard).join("")+demo+'</div>';
+ $("postFile").addEventListener("change",e=>$("mediaFileName").textContent=e.target.files[0]?.name||"");
+};
+
+window.renderReels = async function() {
+ let reels=[],warning="";
+ try {const q=await db.from("reels").select("*").order("created_at",{ascending:false}).limit(50);if(q.error)throw q.error;reels=await attachProfiles(q.data||[]);}
+ catch(err){console.warn("Reels database read failed; showing sample reels:",err);warning="Uploaded reels could not be loaded right now. Sample videos are shown below.";}
+ const real=reels.map(r=>'<article class="panel overflow-hidden"><div class="p-3 flex items-center gap-2"><img class="avatar !w-9 !h-9" src="'+(r.profiles?.avatar_url||avatar(r.profiles?.full_name))+'" alt=""><div><b class="text-sm">'+esc(r.profiles?.full_name||"Student")+'</b><p class="text-xs text-slate-400">'+stamp(r.created_at)+'</p></div></div><video controls playsinline preload="metadata" class="w-full max-h-[650px] bg-black" src="'+esc(r.video_url)+'"></video><div class="p-4 text-sm">'+esc(r.caption||"")+'</div></article>').join("");
+ const demo=SC_DEMO_REELS.map(r=>'<article class="panel overflow-hidden"><div class="p-3 flex items-center gap-2"><img class="avatar !w-9 !h-9" src="'+r.avatar+'" alt=""><div><b class="text-sm">'+r.name+'</b><p class="text-xs text-slate-400">Sample campus reel</p></div></div><video controls playsinline preload="metadata" class="w-full max-h-[650px] bg-black" src="'+r.video+'"></video><div class="p-4 text-sm">'+r.caption+'</div></article>').join("");
+ $("main").innerHTML=shell("Reels & Short Videos","Watch sample videos and upload your own campus reels",'<button type="button" id="showReelUpload" class="btn primary">＋ Upload Reel</button>')+(warning?'<p class="text-xs text-amber-700">'+warning+'</p>':"")+'<div class="space-y-4">'+real+demo+'</div>';
+ document.getElementById("showReelUpload").addEventListener("click",window.openReelForm);
+};
+
+window.renderFriends = async function() {
+ let profiles=[],requests=[],senders=[],warning="";
+ try {
+  const p=await db.from("profiles").select("*").neq("id",currentUser.id).order("full_name");if(p.error)throw p.error;profiles=p.data||[];
+  const rq=await db.from("friendships").select("*").eq("receiver_id",currentUser.id).eq("status","pending");if(rq.error)throw rq.error;requests=rq.data||[];
+  const ids=[...new Set(requests.map(r=>r.sender_id).filter(Boolean))];
+  if(ids.length){const sr=await db.from("profiles").select("id,full_name").in("id",ids);if(sr.error)throw sr.error;senders=sr.data||[];}
+ } catch(err){console.warn("Friends database read failed; showing sample classmates:",err);warning="Live friend suggestions could not be loaded. Sample classmates are shown below.";}
+ const sm=new Map(senders.map(p=>[p.id,p]));
+ const real=profiles.map(p=>'<article class="panel p-4 flex items-center gap-3"><img class="avatar !w-14 !h-14" src="'+(p.avatar_url||avatar(p.full_name))+'" alt=""><div class="min-w-0 flex-1"><b class="text-sm">'+esc(p.full_name||"Student")+'</b><p class="text-xs text-slate-400">'+esc(p.bio||p.department||"Campus member")+'</p></div><button class="btn soft" onclick="sendFriend(\''+p.id+'\')">Add Friend</button></article>').join("");
+ const demo=SC_DEMO_FRIENDS.map(f=>'<article class="panel p-4 flex items-center gap-3"><img class="avatar !w-14 !h-14" src="https://i.pravatar.cc/120?img='+f[2]+'" alt="'+f[0]+'"><div class="min-w-0 flex-1"><b class="text-sm">'+f[0]+'</b><p class="text-xs text-slate-400">'+f[1]+'</p><span class="text-[10px] text-slate-400">Sample profile</span></div><span class="text-xs text-slate-400">Demo</span></article>').join("");
+ $("main").innerHTML=shell("Friends & Classmates","Discover students and connect with your campus community")+(warning?'<p class="text-xs text-amber-700">'+warning+'</p>':"")+'<section class="panel p-4 mb-4"><h3 class="font-bold mb-3">Friend Requests</h3>'+requests.map(r=>'<div class="flex items-center justify-between py-2"><span class="text-sm">'+esc(sm.get(r.sender_id)?.full_name||"Student")+'</span><button class="btn primary" onclick="respondFriend(\''+r.id+'\',\'accepted\')">Accept</button></div>').join("")+(requests.length?"":'<p class="text-sm text-slate-400">No pending requests.</p>')+'</section><h3 class="font-bold mb-3">People you may know</h3><div class="grid sm:grid-cols-2 gap-3">'+real+demo+'</div>';
+};
