@@ -166,3 +166,95 @@ function openReelForm() {
     }
   };
 }
+
+
+// Reliable Reels uploader: inline form avoids modal/inline-handler issues and
+// explicitly exposes handlers on window for GitHub Pages classic scripts.
+window.openReelForm = function openReelForm() {
+  const host = document.getElementById("reelUploadPanel");
+  if (host) {
+    host.classList.toggle("hidden");
+    host.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const main = document.getElementById("main");
+  const panel = document.createElement("section");
+  panel.id = "reelUploadPanel";
+  panel.className = "panel p-4 space-y-3";
+  panel.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="font-bold text-lg">Upload a Reel</h2>
+      <button type="button" id="cancelReelUpload" class="btn">Close</button>
+    </div>
+    <label class="block text-sm font-semibold" for="reelFile">Choose a video from your device</label>
+    <input id="reelFile" class="field" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" />
+    <video id="reelPreview" class="hidden w-full max-h-80 bg-black rounded-xl" controls playsinline></video>
+    <textarea id="reelCaption" class="field" rows="2" placeholder="Write a caption (optional)"></textarea>
+    <p id="reelUploadStatus" class="text-sm text-slate-500">MP4, WEBM or MOV · Maximum 50 MB</p>
+    <button type="button" id="submitReelUpload" class="btn primary w-full">Choose Video and Upload</button>`;
+  main.prepend(panel);
+  document.getElementById("cancelReelUpload").onclick = () => panel.remove();
+  document.getElementById("reelFile").onchange = e => {
+    const file = e.target.files && e.target.files[0];
+    const preview = document.getElementById("reelPreview");
+    if (!file) { preview.classList.add("hidden"); return; }
+    const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+    if (!isVideo) { toast("Please select a video file (MP4, WEBM or MOV)."); e.target.value = ""; return; }
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove("hidden");
+    document.getElementById("reelUploadStatus").textContent =
+      file.name + " · " + (file.size / (1024 * 1024)).toFixed(1) + " MB";
+  };
+  document.getElementById("submitReelUpload").onclick = async () => {
+    const button = document.getElementById("submitReelUpload");
+    const status = document.getElementById("reelUploadStatus");
+    try {
+      const file = document.getElementById("reelFile").files[0];
+      if (!file) throw new Error("First choose a video from your device.");
+      const valid = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+      if (!valid) throw new Error("Use an MP4, WEBM or MOV video.");
+      if (file.size > 50 * 1024 * 1024) throw new Error("Video is larger than 50 MB. Choose a smaller video.");
+      if (!currentUser || !currentUser.id) throw new Error("Your session expired. Sign in again.");
+      button.disabled = true;
+      button.textContent = "Uploading video...";
+      status.textContent = "Uploading video to Supabase Storage. Please wait...";
+      const video_url = await uploadFile(file, "reels");
+      status.textContent = "Saving your Reel...";
+      const { data, error } = await db.from("reels").insert({
+        user_id: currentUser.id,
+        caption: document.getElementById("reelCaption").value.trim(),
+        video_url
+      }).select().single();
+      if (error) throw error;
+      toast("Your Reel was uploaded successfully!");
+      await renderReels();
+    } catch (err) {
+      console.error("Reel upload error:", err);
+      status.textContent = "Upload failed: " + (err.message || "Unknown error");
+      toast(err.message || "Reel upload failed. Check the browser console.");
+      button.disabled = false;
+      button.textContent = "Try Upload Again";
+    }
+  };
+};
+
+window.renderReels = async function renderReels() {
+  const { data, error } = await db.from("reels").select("*")
+    .order("created_at", { ascending: false }).limit(50);
+  if (error) throw error;
+  const reels = await attachProfiles(data || []);
+  document.getElementById("main").innerHTML =
+    shell("Reels & Short Videos", "Upload and watch videos from your device",
+      '<button type="button" id="showReelUpload" class="btn primary">＋ Upload Reel</button>') +
+    `<div class="space-y-4">${reels.map(r => `
+      <article class="panel overflow-hidden">
+        <div class="p-3 flex items-center gap-2">
+          <img class="avatar !w-9 !h-9" src="${r.profiles?.avatar_url || avatar(r.profiles?.full_name)}" alt="">
+          <div><b class="text-sm">${esc(r.profiles?.full_name || "Student")}</b>
+            <p class="text-xs text-slate-400">${stamp(r.created_at)}</p></div>
+        </div>
+        <video controls playsinline preload="metadata" class="w-full max-h-[650px] bg-black" src="${esc(r.video_url)}"></video>
+        <div class="p-4"><p class="text-sm">${esc(r.caption || "")}</p></div>
+      </article>`).join("") || '<div class="panel p-8 text-center text-slate-500">No reels uploaded yet. Press Upload Reel to choose a video.</div>'}</div>`;
+  document.getElementById("showReelUpload").addEventListener("click", window.openReelForm);
+};
