@@ -274,7 +274,7 @@ const SC_DEMO_REELS = [
 const SC_DEMO_FRIENDS = [
  ["Ananya Reddy","Computer Science",12],["Arjun Patel","Information Technology",14],
  ["Meera Nair","Electronics & Communication",47],["Karthik Rao","Computer Science",15],
- ["Sneha Iyer","Business Administration",44],["Vikram Singh","Mechanical Engineering",男=男=男||13]
+ ["Sneha Iyer","Business Administration",44],["Vikram Singh","Mechanical Engineering",13]
 ];
 SC_DEMO_FRIENDS[5][2]=13;
 
